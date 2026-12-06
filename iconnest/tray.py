@@ -27,6 +27,23 @@ user32.DefWindowProcW.restype = ctypes.c_long
 user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT,
                                   wintypes.WPARAM, wintypes.LPARAM]
 user32.CreateWindowExW.restype = wintypes.HWND
+user32.CreateWindowExW.argtypes = [wintypes.DWORD, wintypes.LPCWSTR,
+                                   wintypes.LPCWSTR, wintypes.DWORD,
+                                   ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                   ctypes.c_int, wintypes.HWND, wintypes.HMENU,
+                                   wintypes.HINSTANCE, wintypes.LPVOID]
+kernel32.GetModuleHandleW.restype = wintypes.HINSTANCE
+user32.RegisterClassExW.argtypes = [ctypes.c_void_p]
+user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int,
+                                ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                wintypes.UINT]
+user32.TrackPopupMenu.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_int,
+                                  ctypes.c_int, ctypes.c_int, wintypes.HWND,
+                                  ctypes.c_void_p]
+user32.AppendMenuW.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_size_t,
+                               wintypes.LPCWSTR]
+user32.GetSystemMetrics.restype = ctypes.c_int
+user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
 user32.DestroyWindow.argtypes = [wintypes.HWND]
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT,
                                 wintypes.WPARAM, wintypes.LPARAM]
