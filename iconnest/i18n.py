@@ -1,145 +1,198 @@
-"""UI strings: English default + Korean, auto-detected from the OS UI language.
+"""UI strings: 33 languages, auto-detected from the Windows UI language.
 
-Every user-visible string goes through t(key) or cat_label(cat).  The store
-build ships EN as the default language; KO is selected automatically on
-Korean Windows (or via the language menu / config "lang").
+Every user-visible string goes through t(key) / cat_label(cat) / src_label().
+Default is English; set_lang(None) picks the user's Windows display language.
+Fallback chain: exact locale -> base language -> English.
+Add a language: append its code to ORDER and give it entries in KEYS order.
 """
 from __future__ import annotations
 
 import ctypes
 
-CATS = {
-    "en": {
-        "game": "Game", "program": "Program", "web": "Web", "document": "Document",
-        "media": "Media", "archive": "Archive", "folder": "Folder",
-        "personal": "Personal", "system": "System", "other": "Other",
-    },
-    "ko": {
-        "game": "게임", "program": "프로그램", "web": "웹", "document": "문서",
-        "media": "이미지/미디어", "archive": "압축", "folder": "폴더",
-        "personal": "개인", "system": "시스템", "other": "기타",
-    },
-}
+KEYS = ["title", "btn_scan", "btn_web", "btn_apply", "btn_undo", "lbl_shape", "mode_groups", "mode_grid", "mode_column", "chk_web", "chk_cluster", "lbl_cols", "lbl_cell", "lbl_screen", "lbl_lang", "screen_auto", "screen_n", "btn_assign", "col_cat", "col_src", "col_name", "col_target", "status_ready", "st_scanning", "st_web", "st_arranging", "st_scan_first", "st_applied", "st_undone", "st_no_snap", "st_autostart_on", "st_autostart_off", "st_autostart_err", "st_tray_fail", "items_summary", "web_summary", "web_badge", "src_rule", "src_cache", "src_cache_web", "src_web", "assign_title", "assign_hint", "assign_auto", "assign_ok", "assign_reset", "assign_close", "traytip_default", "traytip_last", "btn_tray", "m_scan", "m_groups", "m_grid", "m_column", "m_undo", "m_open", "m_autostart", "m_quit"]
+CATK = ["game", "program", "web", "document", "media", "archive", "folder", "personal", "system", "other"]
 
 STR = {
-    "en": {
-        "title": "IconNest — Desktop Icon Organizer",
-        "btn_scan": "Scan · Classify", "btn_web": "Scan + Web search",
-        "btn_apply": "Apply layout", "btn_undo": "Undo",
-        "lbl_shape": "Layout:", "mode_groups": "By category", "mode_grid": "Grid",
-        "mode_column": "Right dock",        "chk_web": "Web search", "chk_cluster": "Cluster same kinds",
-        "lbl_cols": "Columns:", "lbl_cell": "Cell:",
-        "lbl_screen": "Screen:", "lbl_lang": "Language:",
-        "screen_auto": "Auto (keep per screen)", "screen_n": "All on screen {n}",
-        "btn_assign": "Categories per screen…",
-        "col_cat": "Category", "col_src": "Basis", "col_name": "Name",
-        "col_target": "Target",
-        "status_ready": "Ready",
-        "st_scanning": "Scanning…", "st_web": "Scanning with web search…",
-        "st_arranging": "Arranging…", "st_scan_first": "Scan first",
-        "st_applied": "{n} icons arranged — Undo available",
-        "st_undone": "Restored {n} icon positions",
-        "st_no_snap": "No snapshot to undo",
-        "st_autostart_on": "Autostart on", "st_autostart_off": "Autostart off",
-        "st_autostart_err": "Autostart failed: {e}", "st_tray_fail": "Tray start failed",
-        "items_summary": "{n} icons — {detail}",
-        "web_summary": " · web-classified {n} ({detail})",
-        "web_badge": " ⌕web", "src_rule": "rule:{x}", "src_cache": "cache",
-        "src_cache_web": "cache·web:{x}", "src_web": "web:{x}",
-        "assign_title": "Place categories on a screen",
-        "assign_hint": "Auto keeps each icon on the screen it is on now.",
-        "assign_auto": "Auto", "assign_ok": "Apply", "assign_reset": "Reset all",
-        "assign_close": "Close",
-        "traytip_default": "IconNest — icon organizer",
-        "traytip_last": "IconNest — last layout: {mode}",
-        "btn_tray": "Minimize to tray · Quit",
-        "m_scan": "Scan + classify (incl. web)", "m_groups": "Arrange by category",
-        "m_grid": "Grid layout", "m_column": "Right dock layout", "m_undo": "Undo",
-        "m_open": "Open IconNest window", "m_autostart": "Run at startup",
-        "m_quit": "Quit",
-        "mode_word": {"grid": "Grid", "column": "Dock", "groups": "Groups"},
-    },
-    "ko": {
-        "title": "IconNest — 데스크톱 아이콘 정리",
-        "btn_scan": "스캔 · 분류", "btn_web": "웹검색 포함",
-        "btn_apply": "배열 적용", "btn_undo": "되돌리기",
-        "lbl_shape": "모양:", "mode_groups": "분류별 그룹", "mode_grid": "격자",
-        "mode_column": "오른쪽 열(도크)",        "chk_web": "웹검색", "chk_cluster": "같은 종류끼리 묶기",
-        "lbl_cols": "격자 열:", "lbl_cell": "칸 크기:",
-        "lbl_screen": "화면:", "lbl_lang": "언어:",
-        "screen_auto": "자동 (각 화면 유지)", "screen_n": "전체 {n}번 화면에 배치",
-        "btn_assign": "분류별 화면 배정…",
-        "col_cat": "분류", "col_src": "근거", "col_name": "이름", "col_target": "대상",
-        "status_ready": "준비",
-        "st_scanning": "스캔 중...", "st_web": "웹검색 중...",
-        "st_arranging": "배열 중...", "st_scan_first": "먼저 스캔하세요",
-        "st_applied": "{n}개 아이콘 배열 완료 (되돌리기 가능)",
-        "st_undone": "{n}개 위치 되돌림",
-        "st_no_snap": "되돌릴 스냅샷이 없습니다",
-        "st_autostart_on": "자동 실행 켜짐", "st_autostart_off": "자동 실행 꺼짐",
-        "st_autostart_err": "자동 실행 실패: {e}", "st_tray_fail": "트레이 시작 실패",
-        "items_summary": "{n}개 아이콘 — {detail}",
-        "web_summary": " · 웹으로 분류 {n} ({detail})",
-        "web_badge": " ⌕웹", "src_rule": "규칙:{x}", "src_cache": "캐시",
-        "src_cache_web": "캐시·웹:{x}", "src_web": "웹:{x}",
-        "assign_title": "분류를 놓을 화면 선택",
-        "assign_hint": "자동으로 두면 각 아이콘은 지금 있는 화면에 유지됩니다.",
-        "assign_auto": "자동", "assign_ok": "적용", "assign_reset": "전체 초기화",
-        "assign_close": "닫기",
-        "traytip_default": "IconNest — 아이콘 정리",
-        "traytip_last": "IconNest — 마지막 배열: {mode}",
-        "btn_tray": "트레이 상주 · 종료",
-        "m_scan": "스캔·분류 (웹검색 포함)", "m_groups": "분류별 그룹 배열",
-        "m_grid": "격자 배열", "m_column": "오른쪽 도크 배열", "m_undo": "되돌리기",
-        "m_open": "IconNest 창 열기", "m_autostart": "부팅 시 자동 실행",
-        "m_quit": "종료",
-        "mode_word": {"grid": "격자", "column": "도크", "groups": "그룹"},
-    },
+    "en": dict(zip(KEYS, ["IconNest — Desktop Icon Organizer", "Scan · Classify", "Scan + Web search", "Apply layout", "Undo", "Layout:", "By category", "Grid", "Right dock", "Web search", "Cluster same kinds", "Columns:", "Cell:", "Screen:", "Language:", "Auto (keep per screen)", "All on screen {n}", "Categories per screen…", "Category", "Basis", "Name", "Target", "Ready", "Scanning…", "Scanning with web search…", "Arranging…", "Scan first", "{n} icons arranged — Undo available", "Restored {n} icon positions", "No snapshot to undo", "Autostart on", "Autostart off", "Autostart failed: {e}", "Tray start failed", "{n} icons — {detail}", " · web-classified {n} ({detail})", " ⌕web", "rule:{x}", "cache", "cache·web:{x}", "web:{x}", "Place categories on a screen", "Auto keeps each icon on the screen it is on now.", "Auto", "Apply", "Reset all", "Close", "IconNest — icon organizer", "IconNest — last layout: {mode}", "Minimize to tray · Quit", "Scan + classify (incl. web)", "Arrange by category", "Grid layout", "Right dock layout", "Undo", "Open IconNest window", "Run at startup", "Quit"])),
+    "ko": dict(zip(KEYS, ["IconNest — 데스크톱 아이콘 정리", "스캔 · 분류", "웹검색 포함", "배열 적용", "되돌리기", "모양:", "분류별 그룹", "격자", "오른쪽 열(도크)", "웹검색", "같은 종류끼리 묶기", "격자 열:", "칸 크기:", "화면:", "언어:", "자동 (각 화면 유지)", "전체 {n}번 화면에 배치", "분류별 화면 배정…", "분류", "근거", "이름", "대상", "준비", "스캔 중...", "웹검색 중...", "배열 중...", "먼저 스캔하세요", "{n}개 아이콘 배열 완료 (되돌리기 가능)", "{n}개 위치 되돌림", "되돌릴 스냅샷이 없습니다", "자동 실행 켜짐", "자동 실행 꺼짐", "자동 실행 실패: {e}", "트레이 시작 실패", "{n}개 아이콘 — {detail}", " · 웹으로 분류 {n} ({detail})", " ⌕웹", "규칙:{x}", "캐시", "캐시·웹:{x}", "웹:{x}", "분류를 놓을 화면 선택", "자동으로 두면 각 아이콘은 지금 있는 화면에 유지됩니다.", "자동", "적용", "전체 초기화", "닫기", "IconNest — 아이콘 정리", "IconNest — 마지막 배열: {mode}", "트레이 상주 · 종료", "스캔·분류 (웹검색 포함)", "분류별 그룹 배열", "격자 배열", "오른쪽 도크 배열", "되돌리기", "IconNest 창 열기", "부팅 시 자동 실행", "종료"])),
+    "ja": dict(zip(KEYS, ["IconNest — デスクトップアイコン整理", "スキャンして分類", "スキャン＋Web検索", "配置を適用", "元に戻す", "配置:", "カテゴリ別", "グリッド", "右ドック", "Web検索", "同種をまとめる", "列数:", "セル:", "画面:", "言語:", "自動（画面ごとに維持）", "すべて画面{n}に", "カテゴリ別画面割り当て…", "カテゴリ", "根拠", "名前", "対象", "準備完了", "スキャン中…", "Web検索でスキャン中…", "配置中…", "先にスキャンしてください", "{n}個のアイコンを配置しました（元に戻せます）", "{n}個の位置を復元しました", "復元用のスナップショットがありません", "自動起動オン", "自動起動オフ", "自動起動に失敗: {e}", "トレイ起動に失敗", "{n}個のアイコン — {detail}", " · Web分類 {n}（{detail}）", " ⌕Web", "ルール:{x}", "キャッシュ", "キャッシュ·Web:{x}", "Web:{x}", "カテゴリを配置する画面を選択", "自動では各アイコンは現在の画面に維持されます。", "自動", "適用", "すべてリセット", "閉じる", "IconNest — アイコン整理", "IconNest — 最後の配置: {mode}", "トレイに待機 · 終了", "スキャンして分類（Web含む）", "カテゴリ別に配置", "グリッド配置", "右ドック配置", "元に戻す", "IconNestウィンドウを開く", "起動時に実行", "終了"])),
+    "zh-CN": dict(zip(KEYS, ["IconNest — 桌面图标整理器", "扫描并分类", "扫描＋网络搜索", "应用布局", "撤销", "布局:", "按类别", "网格", "右侧停靠", "网络搜索", "同类聚拢", "列数:", "单元格:", "屏幕:", "语言:", "自动（按屏幕保持）", "全部放到屏幕{n}", "按类别分配屏幕…", "类别", "依据", "名称", "目标", "就绪", "扫描中…", "网络搜索扫描中…", "排列中…", "请先扫描", "已排列 {n} 个图标——可撤销", "已恢复 {n} 个位置", "没有可撤销的快照", "开机自启已开启", "开机自启已关闭", "开机自启失败：{e}", "托盘启动失败", "{n} 个图标 — {detail}", " · 网络分类 {n}（{detail}）", " ⌕网络", "规则:{x}", "缓存", "缓存·网络:{x}", "网络:{x}", "为类别指定屏幕", "自动时每个图标保持在当前屏幕。", "自动", "应用", "全部重置", "关闭", "IconNest — 图标整理器", "IconNest — 上次布局：{mode}", "最小化到托盘 · 退出", "扫描并分类（含网络）", "按类别排列", "网格排列", "右侧停靠", "撤销", "打开 IconNest 窗口", "登录时运行", "退出"])),
+    "zh-TW": dict(zip(KEYS, ["IconNest — 桌面圖示整理器", "掃描並分類", "掃描＋網路搜尋", "套用版面", "復原", "版面:", "按類別", "網格", "右側停靠", "網路搜尋", "同類聚集", "欄數:", "儲存格:", "螢幕:", "語言:", "自動（依螢幕保持）", "全部放到螢幕 {n}", "按類別指派螢幕…", "類別", "依據", "名稱", "目標", "就緒", "掃描中…", "網路搜尋掃描中…", "排列中…", "請先掃描", "已排列 {n} 個圖示——可復原", "已復原 {n} 個位置", "沒有可復原的快照", "開機自啟已開啟", "開機自啟已關閉", "開機自啟失敗：{e}", "系統匣啟動失敗", "{n} 個圖示 — {detail}", " · 網路分類 {n}（{detail}）", " ⌕網路", "規則:{x}", "快取", "快取·網路:{x}", "網路:{x}", "為類別指定螢幕", "自動時每個圖示保持在目前螢幕。", "自動", "套用", "全部重設", "關閉", "IconNest — 圖示整理器", "IconNest — 上次版面：{mode}", "最小化到系統匣 · 結束", "掃描並分類（含網路）", "按類別排列", "網格排列", "右側停靠", "復原", "開啟 IconNest 視窗", "登入時執行", "結束"])),
+    "es": dict(zip(KEYS, ["IconNest — Organizador de iconos del escritorio", "Escanear y clasificar", "Escanear + búsqueda web", "Aplicar diseño", "Deshacer", "Diseño:", "Por categoría", "Cuadrícula", "Columna derecha", "Búsqueda web", "Agrupar similares", "Columnas:", "Celda:", "Pantalla:", "Idioma:", "Auto (mantener por pantalla)", "Todo en pantalla {n}", "Categorías por pantalla…", "Categoría", "Base", "Nombre", "Destino", "Listo", "Escaneando…", "Escaneando con búsqueda web…", "Organizando…", "Escanee primero", "{n} iconos organizados — Deshacer disponible", "{n} iconos restaurados", "No hay copia para deshacer", "Inicio automático activado", "Inicio automático desactivado", "Error de inicio automático: {e}", "No se pudo iniciar la bandeja", "{n} iconos — {detail}", " · clasificados por web: {n} ({detail})", " ⌕web", "regla:{x}", "caché", "caché·web:{x}", "web:{x}", "Asignar categorías a una pantalla", "Auto mantiene cada icono en su pantalla actual.", "Auto", "Aplicar", "Restablecer", "Cerrar", "IconNest — organizador de iconos", "IconNest — último diseño: {mode}", "Minimizar a la bandeja · Salir", "Escanear y clasificar (con web)", "Organizar por categoría", "Cuadrícula", "Columna derecha", "Deshacer", "Abrir IconNest", "Ejecutar al iniciar sesión", "Salir"])),
+    "fr": dict(zip(KEYS, ["IconNest — Organisateur d'icônes du bureau", "Analyser et classer", "Analyser + recherche web", "Appliquer la disposition", "Annuler", "Disposition :", "Par catégorie", "Grille", "Colonne droite", "Recherche web", "Regrouper les similaires", "Colonnes :", "Cellule :", "Écran :", "Langue :", "Auto (garder par écran)", "Tout sur l'écran {n}", "Catégories par écran…", "Catégorie", "Critère", "Nom", "Cible", "Prêt", "Analyse…", "Analyse avec recherche web…", "Agencement…", "Analysez d'abord", "{n} icônes agencées — Annuler disponible", "{n} icônes restaurées", "Aucune copie à restaurer", "Démarrage auto activé", "Démarrage auto désactivé", "Échec du démarrage auto : {e}", "Échec du démarrage de la barre", "{n} icônes — {detail}", " · classées par le web : {n} ({detail})", " ⌕web", "règle:{x}", "cache", "cache·web:{x}", "web:{x}", "Placer les catégories sur un écran", "Auto garde chaque icône sur son écran actuel.", "Auto", "Appliquer", "Réinitialiser", "Fermer", "IconNest — organisateur d'icônes", "IconNest — dernière disposition : {mode}", "Réduire dans la barre · Quitter", "Analyser et classer (avec web)", "Agencer par catégorie", "Grille", "Colonne droite", "Annuler", "Ouvrir IconNest", "Exécuter au démarrage", "Quitter"])),
+    "de": dict(zip(KEYS, ["IconNest — Desktop-Symbolorganisator", "Scannen · Klassifizieren", "Scannen + Websuche", "Layout anwenden", "Rückgängig", "Layout:", "Nach Kategorie", "Raster", "Rechte Spalte", "Websuche", "Gleichartige gruppieren", "Spalten:", "Zelle:", "Bildschirm:", "Sprache:", "Auto (je Bildschirm behalten)", "Alle auf Bildschirm {n}", "Kategorien pro Bildschirm…", "Kategorie", "Grundlage", "Name", "Ziel", "Bereit", "Scannen…", "Scannen mit Websuche…", "Anordnen…", "Zuerst scannen", "{n} Symbole angeordnet — Rückgängig möglich", "{n} Symbolpositionen wiederhergestellt", "Kein Snapshot zum Rückgängigmachen", "Autostart ein", "Autostart aus", "Autostart fehlgeschlagen: {e}", "Tray-Start fehlgeschlagen", "{n} Symbole — {detail}", " · per Web klassifiziert {n} ({detail})", " ⌕Web", "Regel:{x}", "Cache", "Cache·Web:{x}", "Web:{x}", "Kategorien auf einen Bildschirm legen", "Auto behält jedes Symbol auf seinem aktuellen Bildschirm.", "Auto", "Anwenden", "Zurücksetzen", "Schließen", "IconNest — Symbolorganisator", "IconNest — letztes Layout: {mode}", "In Tray minimieren · Beenden", "Scannen + klassifizieren (mit Web)", "Nach Kategorie anordnen", "Raster anordnen", "Rechte Spalte", "Rückgängig", "IconNest-Fenster öffnen", "Beim Start ausführen", "Beenden"])),
+    "it": dict(zip(KEYS, ["IconNest — Organizzatore di icone desktop", "Scansiona e classifica", "Scansiona + ricerca web", "Applica disposizione", "Annulla", "Disposizione:", "Per categoria", "Griglia", "Colonna destra", "Ricerca web", "Raggruppa simili", "Colonne:", "Cella:", "Schermo:", "Lingua:", "Auto (mantieni per schermo)", "Tutto sullo schermo {n}", "Categorie per schermo…", "Categoria", "Base", "Nome", "Destinazione", "Pronto", "Scansione…", "Scansione con ricerca web…", "Disposizione…", "Prima scansiona", "{n} icone disposte — Annulla disponibile", "{n} icone ripristinate", "Nessuna copia da ripristinare", "Avvio automatico attivo", "Avvio automatico disattivo", "Avvio automatico non riuscito: {e}", "Avvio nella barra non riuscito", "{n} icone — {detail}", " · classificate via web: {n} ({detail})", " ⌕web", "regola:{x}", "cache", "cache·web:{x}", "web:{x}", "Assegna categorie a uno schermo", "Auto mantiene ogni icona sul suo schermo attuale.", "Auto", "Applica", "Reimposta", "Chiudi", "IconNest — organizzatore di icone", "IconNest — ultima disposizione: {mode}", "Riduci nella barra · Esci", "Scansiona e classifica (con web)", "Disponi per categoria", "Griglia", "Colonna destra", "Annulla", "Apri IconNest", "Esegui all'avvio", "Esci"])),
+    "pt": dict(zip(KEYS, ["IconNest — Organizador de ícones da área de trabalho", "Escanear e classificar", "Escanear + busca web", "Aplicar layout", "Desfazer", "Layout:", "Por categoria", "Grade", "Coluna direita", "Busca web", "Agrupar semelhantes", "Colunas:", "Célula:", "Tela:", "Idioma:", "Auto (manter por tela)", "Tudo na tela {n}", "Categorias por tela…", "Categoria", "Base", "Nome", "Destino", "Pronto", "Escaneando…", "Escaneando com busca web…", "Organizando…", "Escanee primeiro", "{n} ícones organizados — Desfazer disponível", "{n} ícones restaurados", "Nada para desfazer", "Início automático ativado", "Início automático desativado", "Falha no início automático: {e}", "Falha na bandeja do sistema", "{n} ícones — {detail}", " · classificados pela web: {n} ({detail})", " ⌕web", "regra:{x}", "cache", "cache·web:{x}", "web:{x}", "Atribuir categorias a uma tela", "Auto mantém cada ícone na tela atual.", "Auto", "Aplicar", "Redefinir", "Fechar", "IconNest — organizador de ícones", "IconNest — último layout: {mode}", "Minimizar para a bandeja · Sair", "Escanear e classificar (com busca web)", "Organizar por categoria", "Grade", "Coluna direita", "Desfazer", "Abrir IconNest", "Executar ao iniciar sessão", "Sair"])),
+    "ru": dict(zip(KEYS, ["IconNest — организатор значков рабочего стола", "Сканировать и классифицировать", "Сканировать + поиск в сети", "Применить раскладку", "Отменить", "Раскладка:", "По категориям", "Сетка", "Правая колонка", "Поиск в сети", "Группировать похожие", "Столбцы:", "Ячейка:", "Экран:", "Язык:", "Авто (оставить по экранам)", "Все на экран {n}", "Категории по экранам…", "Категория", "Основание", "Имя", "Цель", "Готово", "Сканирование…", "Сканирование с поиском в сети…", "Расстановка…", "Сначала сканируйте", "{n} значков расставлено — доступно «Отменить»", "{n} позиций восстановлено", "Нет снимка для отмены", "Автозапуск включён", "Автозапуск выключен", "Ошибка автозапуска: {e}", "Не удалось запустить системный трей", "{n} значков — {detail}", " · классифицировано поиском: {n} ({detail})", " ⌕веб", "правило:{x}", "кэш", "кэш·веб:{x}", "веб:{x}", "Разместить категории на экране", "Авто оставляет каждый значок на его текущем экране.", "Авто", "Применить", "Сбросить", "Закрыть", "IconNest — организатор значков", "IconNest — последняя раскладка: {mode}", "В трей · Выход", "Сканировать и классифицировать (с поиском)", "Расставить по категориям", "Сетка", "Правая колонка", "Отменить", "Открыть окно IconNest", "Запуск при входе в систему", "Выход"])),
+    "uk": dict(zip(KEYS, ["IconNest — організатор піктограм робочого стола", "Сканувати та класифікувати", "Сканувати + пошук у мережі", "Застосувати розкладку", "Скасувати", "Розкладка:", "За категоріями", "Сітка", "Права колонка", "Пошук у мережі", "Групувати подібні", "Стовпці:", "Комірка:", "Екран:", "Мова:", "Авто (лишити на своєму екрані)", "Усе на екран {n}", "Категорії за екранами…", "Категорія", "Підстава", "Назва", "Ціль", "Готово", "Сканування…", "Сканування з мережевим пошуком…", "Розстановка…", "Спершу скануйте", "{n} піктограм розставлено — можна скасувати", "Відновлено {n} позицій", "Немає знімка для скасування", "Автозапуск увімкнено", "Автозапуск вимкнено", "Помилка автозапуску: {e}", "Не вдалося запустити системний лоток", "{n} піктограм — {detail}", " · класифіковано пошуком: {n} ({detail})", " ⌕мережа", "правило:{x}", "кеш", "кеш·мережа:{x}", "мережа:{x}", "Розмістити категорії на екрані", "Авто лишає кожну піктограму на її поточному екрані.", "Авто", "Застосувати", "Скинути", "Закрити", "IconNest — організатор піктограм", "IconNest — остання розкладка: {mode}", "Згорнути в лоток · Вийти", "Сканувати і класифікувати (з пошуком)", "Розставити за категоріями", "Сітка", "Права колонка", "Скасувати", "Відкрити вікно IconNest", "Запускати на старті", "Вийти"])),
+    "nl": dict(zip(KEYS, ["IconNest — Bureaubladpictogrammen ordenen", "Scannen · Classificeren", "Scannen + webzoekopdracht", "Indeling toepassen", "Ongedaan maken", "Indeling:", "Per categorie", "Raster", "Rechterkolom", "Webzoekopdracht", "Soortgelijke groeperen", "Kolommen:", "Cel:", "Scherm:", "Taal:", "Auto (per scherm houden)", "Alles op scherm {n}", "Categorieën per scherm…", "Categorie", "Basis", "Naam", "Doel", "Klaar", "Scannen…", "Scannen met webzoekopdracht…", "Ordenen…", "Scan eerst", "{n} pictogrammen geordend — Ongedaan maken beschikbaar", "{n} posities hersteld", "Geen momentopname om ongedaan te maken", "Automatisch starten aan", "Automatisch starten uit", "Automatisch starten mislukt: {e}", "Systeemvak starten mislukt", "{n} pictogrammen — {detail}", " · via web geclassificeerd {n} ({detail})", " ⌕web", "regel:{x}", "cache", "cache·web:{x}", "web:{x}", "Categorieën op een scherm plaatsen", "Auto houdt elk pictogram op het huidige scherm.", "Auto", "Toepassen", "Alles resetten", "Sluiten", "IconNest — pictogrammen ordenen", "IconNest — laatste indeling: {mode}", "Naar systeemvak · Afsluiten", "Scannen en classificeren (met web)", "Per categorie ordenen", "Raster", "Rechterkolom", "Ongedaan maken", "IconNest-venster openen", "Uitvoeren bij opstarten", "Afsluiten"])),
+    "pl": dict(zip(KEYS, ["IconNest — organizator ikon pulpitu", "Skanuj i klasyfikuj", "Skanuj + wyszukiwanie w sieci", "Zastosuj układ", "Cofnij", "Układ:", "Wg kategorii", "Siatka", "Prawy dok", "Wyszukiwanie w sieci", "Grupuj podobne", "Kolumny:", "Komórka:", "Ekran:", "Język:", "Auto (zostaw na ekranie)", "Wszystko na ekranie {n}", "Kategorie na ekrany…", "Kategoria", "Podstawa", "Nazwa", "Cel", "Gotowe", "Skanowanie…", "Skanowanie z wyszukiwaniem…", "Układanie…", "Najpierw skanuj", "{n} ikon ułożonych — można cofnąć", "Przywrócono {n} pozycji", "Brak migawki do cofnięcia", "Autostart włączony", "Autostart wyłączony", "Autostart nie powiódł się: {e}", "Nie udało się uruchomić zasobnicy", "{n} ikon — {detail}", " · zaklasyfikowano z sieci: {n} ({detail})", " ⌕sieć", "reguła:{x}", "pamięć podręczna", "pamięć·sieć:{x}", "sieć:{x}", "Przypisz kategorie do ekranu", "Auto pozostawia każdą ikonę na jej obecnym ekranie.", "Auto", "Zastosuj", "Resetuj", "Zamknij", "IconNest — organizator ikon", "IconNest — ostatni układ: {mode}", "Do zasobnicy · Zakończ", "Skanuj i klasyfikuj (z siecią)", "Ułóż wg kategorii", "Siatka", "Prawy dok", "Cofnij", "Otwórz okno IconNest", "Uruchom przy starcie", "Zakończ"])),
+    "tr": dict(zip(KEYS, ["IconNest — Masaüstü Simge Düzenleyici", "Tara ve sınıflandır", "Tara + web araması", "Düzeni uygula", "Geri al", "Düzen:", "Kategoriye göre", "Izgara", "Sağ panel", "Web araması", "Benzerleri grupla", "Sütun:", "Hücre:", "Ekran:", "Dil:", "Otomatik (ekranında kalsın)", "Hepsi {n}. ekranda", "Kategorileri ekranlara ata…", "Kategori", "Dayanak", "Ad", "Hedef", "Hazır", "Taranıyor…", "Web aramasıyla taranıyor…", "Düzenleniyor…", "Önce tarayın", "{n} simge düzenlendi — Geri alınabilir", "{n} konum geri alındı", "Geri alınacak anlık kayıt yok", "Otomatik başlatma açık", "Otomatik başlatma kapalı", "Otomatik başlatma başarısız: {e}", "Tepsi başlatılamadı", "{n} simge — {detail}", " · web ile sınıflandırıldı {n} ({detail})", " ⌕web", "kural:{x}", "önbellek", "önbellek·web:{x}", "web:{x}", "Kategorileri bir ekrana yerleştir", "Otomatik her simgeyi bulunduğu ekranda bırakır.", "Otomatik", "Uygula", "Sıfırla", "Kapat", "IconNest — simge düzenleyici", "IconNest — son düzen: {mode}", "Tepsiye küçült · Çık", "Tara ve sınıflandır (web dahil)", "Kategoriye göre düzenle", "Izgara düzeni", "Sağ panel", "Geri al", "IconNest penceresini aç", "Başlangıçta çalıştır", "Çık"])),
+    "sv": dict(zip(KEYS, ["IconNest — Organisera skrivbordsikoner", "Skanna och klassificera", "Skanna + webbsök", "Tillämpa layout", "Ångra", "Layout:", "Per kategori", "Rutnät", "Höger dock", "Webbsök", "Gruppera lika", "Kolumner:", "Cell:", "Skärm:", "Språk:", "Auto (behåll per skärm)", "Alla på skärm {n}", "Kategorier per skärm…", "Kategori", "Underlag", "Namn", "Mål", "Redo", "Skannar…", "Skannar med webbsök…", "Organiserar…", "Skanna först", "{n} ikoner organiserade — Ångra finns", "{n} positioner återställda", "Ingen ögonblicksbild att ångra", "Autostart på", "Autostart av", "Autostart misslyckades: {e}", "Objektfältet kunde inte startas", "{n} ikoner — {detail}", " · klassificerade via webben {n} ({detail})", " ⌕web", "regel:{x}", "cache", "cache·webb:{x}", "webb:{x}", "Placera kategorier på en skärm", "Auto behåller varje ikon på sin nuvarande skärm.", "Auto", "Tillämpa", "Nollställ", "Stäng", "IconNest — ikonorganisatör", "IconNest — senaste layout: {mode}", "Minimera till objektfältet · Avsluta", "Skanna och klassificera (med webb)", "Organisera per kategori", "Rutnät", "Höger dock", "Ångra", "Öppna IconNest", "Kör vid start", "Avsluta"])),
+    "da": dict(zip(KEYS, ["IconNest — Organisér skrivebordsikoner", "Scan og klassificér", "Scan + websøgning", "Anvend layout", "Fortryd", "Layout:", "Efter kategori", "Gitter", "Højre dok", "Websøgning", "Gruppér ensartede", "Kolonner:", "Celle:", "Skærm:", "Sprog:", "Auto (behold pr. skærm)", "Alt på skærm {n}", "Kategorier pr. skærm…", "Kategori", "Grundlag", "Navn", "Mål", "Klar", "Scanner…", "Scanner med websøgning…", "Organiserer…", "Scan først", "{n} ikoner organiseret — Fortryd tilgængelig", "{n} positioner gendannet", "Intet øjebliksbillede at fortryde", "Autostart til", "Autostart fra", "Autostart fejlede: {e}", "Systembakke kunne ikke startes", "{n} ikoner — {detail}", " · klassificeret via web {n} ({detail})", " ⌕web", "regel:{x}", "cache", "cache·web:{x}", "web:{x}", "Placér kategorier på en skærm", "Auto beholder hvert ikon på sin nuværende skærm.", "Auto", "Anvend", "Nulstil", "Luk", "IconNest — ikonorganisator", "IconNest — sidste layout: {mode}", "Minimér til systembakke · Afslut", "Scan og klassificér (med web)", "Organisér efter kategori", "Gitterlayout", "Højre dok", "Fortryd", "Åbn IconNest", "Kør ved opstart", "Afslut"])),
+    "no": dict(zip(KEYS, ["IconNest — Organisér skrivebordsikoner", "Skann og klassifiser", "Skann + nettsøk", "Bruk layout", "Angre", "Layout:", "Etter kategori", "Rutenett", "Høyre dokk", "Nettsøk", "Grupper like", "Kolonner:", "Celle:", "Skjerm:", "Språk:", "Auto (behold per skjerm)", "Alt på skjerm {n}", "Kategorier per skjerm…", "Kategori", "Grunnlag", "Navn", "Mål", "Klar", "Skanner…", "Skanner med nettsøk…", "Organiserer…", "Skann først", "{n} ikoner organisert — Angre tilgjengelig", "{n} posisjoner gjenopprettet", "Ikke noe øyeblikksbilde å angre", "Autostart på", "Autostart av", "Autostart feilet: {e}", "Statusfeltet kunne ikke startes", "{n} ikoner — {detail}", " · klassifisert via nett {n} ({detail})", " ⌕nett", "regel:{x}", "hurtigbuffer", "buffer·nett:{x}", "nett:{x}", "Plasser kategorier på en skjerm", "Auto beholder hvert ikon på sin nåværende skjerm.", "Auto", "Bruk", "Nullstill", "Lukk", "IconNest — ikonorganisator", "IconNest — siste layout: {mode}", "Minimer til statusfelt · Avslutt", "Skann og klassifiser (med nett)", "Organiser etter kategori", "Rutenett", "Høyre dokk", "Angre", "Åpne IconNest", "Kjør ved oppstart", "Avslutt"])),
+    "fi": dict(zip(KEYS, ["IconNest — Työpöydän kuvakkeiden järjestelijä", "Skannaa ja luokittele", "Skannaa + webhaku", "Käytä asettelua", "Kumoa", "Asettelu:", "Luokittain", "Ruudukko", "Oikea telakka", "Webhaku", "Ryhmitä samanlaiset", "Sarakkeet:", "Ruutu:", "Näyttö:", "Kieli:", "Auto (jää omalle näytölle)", "Kaikki näytölle {n}", "Luokat näytöittäin…", "Luokka", "Peruste", "Nimi", "Kohde", "Valmis", "Skannataan…", "Skannataan webhaulla…", "Järjestellään…", "Skannaa ensin", "{n} kuvaketta järjestetty — Kumoa käytettävissä", "{n} sijaintia palautettu", "Ei palautettavaa tilannetta", "Automaattinen käynnistys päällä", "Automaattinen käynnistys pois", "Automaattinen käynnistys epäonnistui: {e}", "Ilmoitusalueen käynnistys epäonnistui", "{n} kuvaketta — {detail}", " · luokiteltu verkosta {n} ({detail})", " ⌕web", "sääntö:{x}", "välimuisti", "välimuisti·web:{x}", "web:{x}", "Sijoita luokat näytölle", "Auto pitää jokaisen kuvakkeen nykyisellä näytöllään.", "Auto", "Käytä", "Nollaa", "Sulje", "IconNest — kuvakejärjestelijä", "IconNest — viimeisin asettelu: {mode}", "Pienennä ilmoitusalueelle · Lopeta", "Skannaa ja luokittele (web mukana)", "Järjestä luokittain", "Ruudukko", "Oikea telakka", "Kumoa", "Avaa IconNest", "Suorita käynnistyessä", "Lopeta"])),
+    "cs": dict(zip(KEYS, ["IconNest — Organizátor ikon plochy", "Skenovat a klasifikovat", "Skenovat + webové hledání", "Použít rozložení", "Zpět", "Rozložení:", "Podle kategorie", "Mřížka", "Pravý dok", "Webové hledání", "Sloučit stejné", "Sloupce:", "Buňka:", "Obrazovka:", "Jazyk:", "Auto (zachovat na obrazovce)", "Vše na obrazovce {n}", "Kategorie na obrazovky…", "Kategorie", "Základ", "Název", "Cíl", "Připraveno", "Skenování…", "Skenování s webovým hledáním…", "Uspořádání…", "Nejprve skenujte", "{n} ikon uspořádáno — lze vrátit zpět", "Obnoveno {n} pozic", "Žádný snímek k vrácení", "Automatické spuštění zapnuto", "Automatické spuštění vypnuto", "Automatické spuštění selhalo: {e}", "Nelze spustit oznamovací oblast", "{n} ikon — {detail}", " · klasifikováno webem {n} ({detail})", " ⌕web", "pravidlo:{x}", "cache", "cache·web:{x}", "web:{x}", "Rozmístit kategorie na obrazovku", "Auto ponechá každou ikonu na její současné obrazovce.", "Auto", "Použít", "Obnovit výchozí", "Zavřít", "IconNest — organizátor ikon", "IconNest — poslední rozložení: {mode}", "Minimalizovat do oznamovací oblasti · Ukončit", "Skenovat a klasifikovat (s webem)", "Uspořádat podle kategorií", "Mřížka", "Pravý dok", "Zpět", "Otevřít okno IconNest", "Spouštět při startu", "Ukončit"])),
+    "sk": dict(zip(KEYS, ["IconNest — Organizátor ikon plochy", "Skenovať a klasifikovať", "Skenovať + webové vyhľadávanie", "Použiť rozloženie", "Vrátiť", "Rozloženie:", "Podľa kategórie", "Mriežka", "Pravý dok", "Webové vyhľadávanie", "Zlúčiť rovnaké", "Stĺpce:", "Bunka:", "Obrazovka:", "Jazyk:", "Auto (zostať na obrazovke)", "Všetko na obrazovke {n}", "Kategórie na obrazovky…", "Kategória", "Základ", "Názov", "Cieľ", "Pripravené", "Skenovanie…", "Skenovanie s webovým vyhľadávaním…", "Usporiadanie…", "Najprv skenujte", "{n} ikon usporiadané — možno vrátiť", "Obnovených {n} pozícií", "Žiadna snímka na vrátenie", "Automatické spúšťanie zapnuté", "Automatické spúšťanie vypnuté", "Automatické spúšťanie zlyhalo: {e}", "Zlyhalo spustenie oznamovacej oblasti", "{n} ikon — {detail}", " · klasifikované webom {n} ({detail})", " ⌕web", "pravidlo:{x}", "cache", "cache·web:{x}", "web:{x}", "Umiestniť kategórie na obrazovku", "Auto ponechá každú ikonu na jej súčasnej obrazovke.", "Auto", "Použiť", "Obnoviť predvolené", "Zavrieť", "IconNest — organizátor ikon", "IconNest — posledné rozloženie: {mode}", "Minimalizovať do oznamovacej oblasti · Ukončiť", "Skenovať a klasifikovať (s webom)", "Usporiadať podľa kategórií", "Mriežka", "Pravý dok", "Vrátiť", "Otvoriť okno IconNest", "Spustiť pri štarte", "Ukončiť"])),
+    "hu": dict(zip(KEYS, ["IconNest — Asztaliikon-rendező", "Vizsgálat és kategorizálás", "Vizsgálat + webes keresés", "Elrendezés alkalmazása", "Visszavonás", "Elrendezés:", "Kategória szerint", "Rács", "Jobb dokk", "Webes keresés", "Hasonlók csoportosítása", "Oszlopok:", "Cella:", "Képernyő:", "Nyelv:", "Auto (képernyőn marad)", "Minden a(z) {n}. képernyőn", "Kategóriák képernyőnként…", "Kategória", "Alap", "Név", "Cél", "Kész", "Vizsgálat…", "Vizsgálat webes kereséssel…", "Rendezés…", "Előbb vizsgáljon le", "{n} ikon elrendezve — visszavonható", "{n} pozíció visszaállítva", "Nincs visszaállítási pillanatkép", "Automatikus indítás be", "Automatikus indítás ki", "Az automatikus indítás sikertelen: {e}", "A tálca nem indult el", "{n} ikon — {detail}", " · web alapján kategorizálva {n} ({detail})", " ⌕web", "szabály:{x}", "gyorsítótár", "gyorsítótár·web:{x}", "web:{x}", "Kategóriák elhelyezése képernyőn", "Az Auto minden ikont a jelenlegi képernyőjén hagy.", "Auto", "Alkalmaz", "Alaphelyzet", "Bezárás", "IconNest — ikonrendező", "IconNest — utolsó elrendezés: {mode}", "Minimalizálás a tálcára · Kilépés", "Vizsgálat és kategorizálás (webbel)", "Rendezés kategóriák szerint", "Rács", "Jobb dokk", "Visszavonás", "IconNest ablak megnyitása", "Futtatás indításkor", "Kilépés"])),
+    "ro": dict(zip(KEYS, ["IconNest — Organizator de pictograme", "Scanează și clasifică", "Scanează + căutare web", "Aplică aspectul", "Anulează", "Aspect:", "Pe categorii", "Grilă", "Coloana dreaptă", "Căutare web", "Grupează similarele", "Coloane:", "Celulă:", "Ecran:", "Limbă:", "Auto (păstrează pe ecran)", "Toate pe ecranul {n}", "Categorii pe ecrane…", "Categorie", "Temei", "Nume", "Țintă", "Pregătit", "Scanare…", "Scanare cu căutare web…", "Aranjare…", "Scanați mai întâi", "{n} pictograme aranjate — Anulare disponibilă", "{n} poziții restaurate", "Nicio copie de restaurat", "Pornire automată activată", "Pornire automată dezactivată", "Pornirea automată a eșuat: {e}", "Pornirea în tavă a eșuat", "{n} pictograme — {detail}", " · clasificate prin web {n} ({detail})", " ⌕web", "regulă:{x}", "cache", "cache·web:{x}", "web:{x}", "Plasați categoriile pe un ecran", "Auto menține fiecare pictogramă pe ecranul curent.", "Auto", "Aplică", "Resetează", "Închide", "IconNest — organizator de pictograme", "IconNest — ultimul aspect: {mode}", "Minimizează în tavă · Ieșire", "Scanează și clasifică (cu web)", "Aranjează pe categorii", "Grilă", "Coloana dreaptă", "Anulează", "Deschide IconNest", "Pornește la logare", "Ieșire"])),
+    "bg": dict(zip(KEYS, ["IconNest — Организатор на икони на работния плот", "Сканирай и класифицирай", "Сканирай + уеб търсене", "Приложи подреждане", "Отмени", "Подреждане:", "По категория", "Мрежа", "Дясна колона", "Уеб търсене", "Групирай подобни", "Колони:", "Клетка:", "Екран:", "Език:", "Авто (запази по екран)", "Всичко на екран {n}", "Категории по екрани…", "Категория", "Основа", "Име", "Цел", "Готово", "Сканиране…", "Сканиране с уеб търсене…", "Подреждане…", "Първо сканирайте", "{n} икони подредени — има Отмени", "{n} позиции възстановени", "Няма моментна снимка за отмяна", "Автоматично стартиране: включено", "Автоматично стартиране: изключено", "Грешка при автостартиране: {e}", "Грешка в системната област", "{n} икони — {detail}", " · класифицирани чрез уеб: {n} ({detail})", " ⌕уеб", "правило:{x}", "кеш", "кеш·уеб:{x}", "уеб:{x}", "Разположи категориите на екран", "Авто оставя всяка икона на текущия ѝ екран.", "Авто", "Приложи", "Нулирай", "Затвори", "IconNest — организатор на икони", "IconNest — последно подреждане: {mode}", "Минимизирай в областта · Изход", "Сканирай и класифицирай (с уеб)", "Подреждане по категории", "Мрежа", "Дясна колона", "Отмени", "Отвори IconNest", "Стартирай при влизане", "Изход"])),
+    "hr": dict(zip(KEYS, ["IconNest — Organizator ikona radne površine", "Skeniraj i klasificiraj", "Skeniraj + web-pretraga", "Primijeni raspored", "Poništi", "Raspored:", "Po kategoriji", "Mreža", "Desni dok", "Web-pretraga", "Grupiraj slične", "Stupci:", "Ćelija:", "Zaslon:", "Jezik:", "Auto (ostani na zaslonu)", "Sve na zaslon {n}", "Kategorije po zaslonima…", "Kategorija", "Osnova", "Naziv", "Odredište", "Spremno", "Skeniranje…", "Skeniranje s web-pretragom…", "Raspoređivanje…", "Prvo skenirajte", "{n} ikona raspoređeno — Poništi dostupno", "{n} pozicija vraćeno", "Nema snimke za poništavanje", "Automatsko pokretanje uključeno", "Automatsko pokretanje isključeno", "Greška autostarta: {e}", "Greška pokretanja trake sustava", "{n} ikona — {detail}", " · klasificirano webom: {n} ({detail})", " ⌕web", "pravilo:{x}", "cache", "cache·web:{x}", "web:{x}", "Rasporedi kategorije na zaslon", "Auto zadržava svaku ikonu na njezinu trenutačnom zaslonu.", "Auto", "Primijeni", "Resetiraj", "Zatvori", "IconNest — organizator ikona", "IconNest — zadnji raspored: {mode}", "Smanji u traku sustava · Izađi", "Skeniraj i klasificiraj (s webom)", "Rasporedi po kategorijama", "Mreža", "Desni dok", "Poništi", "Otvori IconNest", "Pokreni pri startu", "Izađi"])),
+    "el": dict(zip(KEYS, ["IconNest — Οργανωτής εικονιδίων επιφάνειας", "Σάρωση και ταξινόμηση", "Σάρωση + αναζήτηση web", "Εφαρμογή διάταξης", "Αναίρεση", "Διάταξη:", "Ανά κατηγορία", "Πλέγμα", "Δεξιά υποδοχή", "Αναζήτηση web", "Ομαδοποίηση ομοίων", "Στήλες:", "Κελί:", "Οθόνη:", "Γλώσσα:", "Αυτόματο (παραμονή ανά οθόνη)", "Όλα στην οθόνη {n}", "Κατηγορίες ανά οθόνη…", "Κατηγορία", "Βάση", "Όνομα", "Προορισμός", "Έτοιμο", "Σάρωση…", "Σάρωση με αναζήτηση web…", "Διάταξη…", "Σαρώστε πρώτα", "{n} εικονίδια διατάχθηκαν — Διαθέσιμη αναίρεση", "Αποκαταστάθηκαν {n} θέσεις", "Δεν υπάρχει στιγμιότυπο για αναίρεση", "Αυτόματη εκκίνηση: ναι", "Αυτόματη εκκίνηση: όχι", "Η αυτόματη εκκίνηση απέτυχε: {e}", "Αποτυχία εκκίνησης δίσκου", "{n} εικονίδια — {detail}", " · ταξινομήθηκαν μέσω web {n} ({detail})", " ⌕web", "κανόνας:{x}", "cache", "cache·web:{x}", "web:{x}", "Τοποθέτηση κατηγοριών σε οθόνη", "Αυτόματο κρατά κάθε εικονίδιο στην τρέχουσα οθόνη του.", "Αυτόματο", "Εφαρμογή", "Επαναφορά", "Κλείσιμο", "IconNest — οργανωτής εικονιδίων", "IconNest — τελευταία διάταξη: {mode}", "Ελαχιστοποίηση στο δίσκο · Έξοδος", "Σάρωση και ταξινόμηση (με web)", "Διάταξη ανά κατηγορία", "Πλέγμα", "Δεξιά υποδοχή", "Αναίρεση", "Άνοιγμα IconNest", "Εκτέλεση στην εκκίνηση", "Έξοδος"])),
+    "ar": dict(zip(KEYS, ["IconNest — منظّم أيقونات سطح المكتب", "فحص وتصنيف", "فحص + بحث ويب", "تطبيق الترتيب", "تراجع", "الترتيب:", "حسب الفئة", "شبكة", "رصيف يمين", "بحث الويب", "تجميع المتشابه", "الأعمدة:", "الخلية:", "الشاشة:", "اللغة:", "تلقائي (يبقى في شاشته)", "الكل على الشاشة {n}", "توزيع الفئات على الشاشات…", "الفئة", "الأساس", "الاسم", "الهدف", "جاهز", "جارٍ الفحص…", "جارٍ الفحص مع بحث الويب…", "جارٍ الترتيب…", "افحص أولاً", "تم ترتيب {n} أيقونة — التراجع متاح", "تمت استعادة {n} موضعًا", "لا توجد لقطة للاسترجاع", "التشغيل التلقائي مفعّل", "التشغيل التلقائي معطّل", "فشل التشغيل التلقائي: {e}", "تعذر بدء علبة النظام", "{n} أيقونة — {detail}", " · صُنفت عبر الويب {n} ({detail})", " ⌕ويب", "قاعدة:{x}", "ذاكرة مؤقتة", "ذاكرة·ويب:{x}", "ويب:{x}", "ضع الفئات على شاشة", "تلقائي يُبقي كل أيقونة في شاشتها الحالية.", "تلقائي", "تطبيق", "إعادة تعيين", "إغلاق", "IconNest — منظّم الأيقونات", "IconNest — آخر ترتيب: {mode}", "تصغير إلى العلبة · خروج", "فحص وتصنيف (مع الويب)", "ترتيب حسب الفئة", "شبكة", "رصيف يمين", "تراجع", "فتح نافذة IconNest", "تشغيل عند بدء النظام", "خروج"])),
+    "he": dict(zip(KEYS, ["IconNest — מארגן סמלי שולחן העבודה", "סריקה וסיווג", "סריקה + חיפוש רשת", "החל פריסה", "בטל", "פריסה:", "לפי קטגוריה", "רשת", "עגינה ימנית", "חיפוש רשת", "קבץ דומים", "עמודות:", "תא:", "מסך:", "שפה:", "אוטומטי (השאר בכל מסך)", "הכול על מסך {n}", "קטגוריות לפי מסך…", "קטגוריה", "בסיס", "שם", "יעד", "מוכן", "סורק…", "סורק עם חיפוש רשת…", "מסדר…", "תחילה סרוק", "{n} סמלים סודרו — ביטול זמין", "שוחזרו {n} מיקומים", "אין תמונת מצב לביטול", "הפעלה אוטומטית פועלת", "הפעלה אוטומטית כבויה", "ההפעלה האוטומטית נכשלה: {e}", "שגיאה בפתיחת מגש המערכת", "{n} סמלים — {detail}", " · סווגו ברשת {n} ({detail})", " ⌕רשת", "כלל:{x}", "מטמון", "מטמון·רשת:{x}", "רשת:{x}", "מקם קטגוריות במסך", "אוטומטי משאיר כל סמל במסכו הנוכחי.", "אוטומטי", "החל", "אפס", "סגור", "IconNest — מארגן סמלים", "IconNest — הפריסה האחרונה: {mode}", "מזער למגש · צא", "סריקה וסיווג (עם רשת)", "סדר לפי קטגוריה", "רשת", "עגינה ימנית", "בטל", "פתח את חלון IconNest", "הרץ בהפעלת המערכת", "צא"])),
+    "th": dict(zip(KEYS, ["IconNest — จัดเรียงไอคอนบนเดสก์ท็อป", "สแกนและจัดหมวด", "สแกน + ค้นหาเว็บ", "ใช้การจัดวาง", "เลิกทำ", "การจัดวาง:", "ตามหมวด", "ตาราง", "แถบขวา", "ค้นหาเว็บ", "รวมชนิดเดียวกัน", "จำนวนคอลัมน์:", "เซลล์:", "หน้าจอ:", "ภาษา:", "อัตโนมัติ (คงตามหน้าจอ)", "ทั้งหมดบนหน้าจอ {n}", "กำหนดหน้าจอให้แต่ละหมวด…", "หมวด", "หลักฐาน", "ชื่อ", "เป้าหมาย", "พร้อม", "กำลังสแกน…", "กำลังสแกนพร้อมค้นหาเว็บ…", "กำลังจัดวาง…", "โปรดสแกนก่อน", "จัดวาง {n} ไอคอนแล้ว — เลิกทำได้", "คืนตำแหน่ง {n} ไอคอนแล้ว", "ไม่มีภาพก่อนหน้าให้เลิกทำ", "เปิดใช้เริ่มอัตโนมัติ", "ปิดใช้เริ่มอัตโนมัติ", "เริ่มอัตโนมัติล้มเหลว: {e}", "เริ่มถาดระบบล้มเหลว", "{n} ไอคอน — {detail}", " · จัดหมวดจากการค้นหา {n} ({detail})", " ⌕เว็บ", "เกณฑ์:{x}", "แคช", "แคช·เว็บ:{x}", "เว็บ:{x}", "วางหมวดหมู่บนหน้าจอ", "อัตโนมัติคงไอคอนไว้ในหน้าจอปัจจุบันของมัน", "อัตโนมัติ", "ใช้", "รีเซ็ตทั้งหมด", "ปิด", "IconNest — ตัวจัดไอคอน", "IconNest — การจัดวางล่าสุด: {mode}", "ย่อลงถาด · ออก", "สแกนและจัดหมวด (รวมเว็บ)", "จัดตามหมวด", "แบบตาราง", "แถบขวา", "เลิกทำ", "เปิดหน้าต่าง IconNest", "รันเมื่อบูต", "ออก"])),
+    "vi": dict(zip(KEYS, ["IconNest — Sắp xếp biểu tượng màn hình", "Quét và phân loại", "Quét + tìm kiếm web", "Áp dụng bố cục", "Hoàn tác", "Bố cục:", "Theo nhóm", "Lưới", "Neo phải", "Tìm web", "Gom loại giống", "Cột:", "Ô:", "Màn hình:", "Ngôn ngữ:", "Tự động (giữ theo màn)", "Tất cả trên màn {n}", "Phân màn theo nhóm…", "Nhóm", "Căn cứ", "Tên", "Đích", "Sẵn sàng", "Đang quét…", "Đang quét kèm tìm web…", "Đang sắp xếp…", "Hãy quét trước", "đã sắp {n} biểu tượng — có thể hoàn tác", "đã khôi phục {n} vị trí", "Không có ảnh trước đó để hoàn tác", "Bật khởi động cùng Win", "Tắt khởi động cùng Win", "Lỗi khởi động cùng Win: {e}", "Lỗi khởi chạy khay hệ thống", "{n} biểu tượng — {detail}", " · phân loại qua web {n} ({detail})", " ⌕web", "quy tắc:{x}", "bộ nhớ đệm", "nhớ đệm·web:{x}", "web:{x}", "Đặt các nhóm lên màn hình", "Tự động giữ mỗi biểu tượng ở màn hình hiện tại.", "Tự động", "Áp dụng", "Đặt lại", "Đóng", "IconNest — trình sắp xếp biểu tượng", "IconNest — bố cục trước: {mode}", "Thu về khay · Thoát", "Quét và phân loại (kèm web)", "Sắp theo nhóm", "Xếp lưới", "Neo phải", "Hoàn tác", "Mở cửa sổ IconNest", "Chạy khi khởi động", "Thoát"])),
+    "id": dict(zip(KEYS, ["IconNest — Penata Ikon Desktop", "Pindai dan klasifikasikan", "Pindai + pencarian web", "Terapkan tata letak", "Urungkan", "Tata letak:", "Per kategori", "Kisi", "Dok kanan", "Pencarian web", "Kelompokkan sejenis", "Kolom:", "Sel:", "Layar:", "Bahasa:", "Otomatis (pertahankan per layar)", "Semua ke layar {n}", "Kategori per layar…", "Kategori", "Dasar", "Nama", "Target", "Siap", "Memindai…", "Memindai dengan pencarian web…", "Menata…", "Pindai dulu", "{n} ikon ditata — Urungkan tersedia", "{n} posisi dipulihkan", "Tidak ada snapshot untuk diurungkan", "Mulai otomatis aktif", "Mulai otomatis nonaktif", "Gagal mulai otomatis: {e}", "Gagal memulai baki sistem", "{n} ikon — {detail}", " · diklasifikasi via web {n} ({detail})", " ⌕web", "aturan:{x}", "tembolok", "tembolok·web:{x}", "web:{x}", "Letakkan kategori pada layar", "Otomatis menahan tiap ikon di layarnya sekarang.", "Otomatis", "Terapkan", "Setel ulang", "Tutup", "IconNest — penata ikon", "IconNest — tata letak terakhir: {mode}", "Perkecil ke baki · Keluar", "Pindai & klasifikasikan (dgn web)", "Tata per kategori", "Kisi", "Dok kanan", "Urungkan", "Buka jendela IconNest", "Jalankan saat startup", "Keluar"])),
+    "hi": dict(zip(KEYS, ["IconNest — डेस्कटॉप आइकन ऑर्गनाइज़र", "स्कैन और वर्गीकरण", "स्कैन + वेब खोज", "लेआउट लागू करें", "पूर्ववत करें", "लेआउट:", "श्रेणी अनुसार", "ग्रिड", "दायाँ डॉक", "वेब खोज", "समानों को समूह बनाएँ", "स्तंभ:", "सेल:", "स्क्रीन:", "भाषा:", "स्वतः (अपनी स्क्रीन पर रहे)", "सब स्क्रीन {n} पर", "श्रेणियाँ प्रति स्क्रीन…", "श्रेणी", "आधार", "नाम", "लक्ष्य", "तैयार", "स्कैन हो रहा है…", "वेब खोज सहित स्कैन…", "व्यवस्थित हो रहा…", "पहले स्कैन करें", "{n} आइकन व्यवस्थित — पूर्ववत उपलब्ध", "{n} स्थिति पुनर्स्थापित", "पूर्ववत हेतु कोई स्नैपशॉट नहीं", "ऑटोस्टार्ट चालू", "ऑटोस्टार्ट बंद", "ऑटोस्टार्ट विफल: {e}", "ट्रे शुरू नहीं हो सका", "{n} आइकन — {detail}", " · वेब से वर्गीकृत {n} ({detail})", " ⌕वेब", "नियम:{x}", "कैश", "कैश·वेब:{x}", "वेब:{x}", "श्रेणियाँ किसी स्क्रीन पर रखें", "स्वतः हर आइकन को उसकी वर्तमान स्क्रीन पर रखता है।", "स्वतः", "लागू करें", "रीसेट करें", "बंद करें", "IconNest — आइकन ऑर्गनाइज़र", "IconNest — अंतिम लेआउट: {mode}", "ट्रे में घटाएँ · बाहर निकलें", "स्कैन + वर्गीकरण (वेब सहित)", "श्रेणी अनुसार व्यवस्थित करें", "ग्रिड", "दायाँ डॉक", "पूर्ववत करें", "IconNest विंडो खोलें", "लॉगिन पर चलाएँ", "बाहर निकलें"])),
+    "ms": dict(zip(KEYS, ["IconNest — Penyusun Ikon Desktop", "Imbas dan klasifikasi", "Imbas + carian web", "Guna susun atur", "Buat asal", "Susun atur:", "Mengikut kategori", "Grid", "Dok kanan", "Carian web", "Kumpulkan sejenis", "Lajur:", "Sel:", "Skrin:", "Bahasa:", "Auto (kekal ikut skrin)", "Semua pada skrin {n}", "Kategori ikut skrin…", "Kategori", "Asas", "Nama", "Sasaran", "Sedia", "Mengimbas…", "Mengimbas dengan carian web…", "Menyusun…", "Imbas dahulu", "{n} ikon disusun — Buat asal tersedia", "{n} kedudukan dipulihkan", "Tiada tangkapan untuk dibuat asal", "Autostart hidup", "Autostart mati", "Autostart gagal: {e}", "Gagal memulakan tray", "{n} ikon — {detail}", " · diklasifikasi web {n} ({detail})", " ⌕web", "aturan:{x}", "cache", "cache·web:{x}", "web:{x}", "Letak kategori pada skrin", "Auto mengekalkan setiap ikon pada skrin semasanya.", "Auto", "Guna", "Set semula", "Tutup", "IconNest — penyusun ikon", "IconNest — susun atur terakhir: {mode}", "Minimum ke tray · Keluar", "Imbas dan klasifikasi ( dgn web)", "Susun ikut kategori", "Grid", "Dok kanan", "Buat asal", "Buka tetingkap IconNest", "Jalankan semasa log masuk", "Keluar"])),
 }
+
+CATS = {
+    "en": dict(zip(CATK, ["Game", "Program", "Web", "Document", "Media", "Archive", "Folder", "Personal", "System", "Other"])),
+    "ko": dict(zip(CATK, ["게임", "프로그램", "웹", "문서", "이미지/미디어", "압축", "폴더", "개인", "시스템", "기타"])),
+    "ja": dict(zip(CATK, ["ゲーム", "プログラム", "Web", "ドキュメント", "メディア", "圧縮", "フォルダー", "個人", "システム", "その他"])),
+    "zh-CN": dict(zip(CATK, ["游戏", "程序", "网络", "文档", "媒体", "压缩包", "文件夹", "个人", "系统", "其他"])),
+    "zh-TW": dict(zip(CATK, ["遊戲", "程式", "網路", "文件", "媒體", "壓縮檔", "資料夾", "個人", "系統", "其他"])),
+    "es": dict(zip(CATK, ["Juego", "Programa", "Web", "Documento", "Multimedia", "Comprimido", "Carpeta", "Personal", "Sistema", "Otros"])),
+    "fr": dict(zip(CATK, ["Jeu", "Programme", "Web", "Document", "Média", "Archive", "Dossier", "Personnel", "Système", "Autre"])),
+    "de": dict(zip(CATK, ["Spiel", "Programm", "Web", "Dokument", "Medien", "Archiv", "Ordner", "Persönlich", "System", "Sonstiges"])),
+    "it": dict(zip(CATK, ["Gioco", "Programma", "Web", "Documento", "Media", "Archivio", "Cartella", "Personale", "Sistema", "Altro"])),
+    "pt": dict(zip(CATK, ["Jogo", "Programa", "Web", "Documento", "Mídia", "Compactado", "Pasta", "Pessoal", "Sistema", "Outros"])),
+    "ru": dict(zip(CATK, ["Игра", "Программа", "Веб", "Документ", "Медиа", "Архив", "Папка", "Личное", "Система", "Прочее"])),
+    "uk": dict(zip(CATK, ["Гра", "Програма", "Мережа", "Документ", "Медіа", "Архів", "Папка", "Особисте", "Система", "Інше"])),
+    "nl": dict(zip(CATK, ["Spel", "Programma", "Web", "Document", "Media", "Archief", "Map", "Persoonlijk", "Systeem", "Overig"])),
+    "pl": dict(zip(CATK, ["Gra", "Program", "Sieć", "Dokument", "Media", "Archiwum", "Folder", "Osobiste", "System", "Inne"])),
+    "tr": dict(zip(CATK, ["Oyun", "Program", "Web", "Belge", "Medya", "Arşiv", "Klasör", "Kişisel", "Sistem", "Diğer"])),
+    "sv": dict(zip(CATK, ["Spel", "Program", "Webb", "Dokument", "Media", "Arkiv", "Mapp", "Personligt", "System", "Övrigt"])),
+    "da": dict(zip(CATK, ["Spil", "Program", "Web", "Dokument", "Medier", "Arkiv", "Mappe", "Personligt", "System", "Andet"])),
+    "no": dict(zip(CATK, ["Spill", "Program", "Nett", "Dokument", "Media", "Arkiv", "Mappe", "Personlig", "System", "Annet"])),
+    "fi": dict(zip(CATK, ["Peli", "Ohjelma", "Web", "Asiakirja", "Media", "Arkisto", "Kansio", "Henkilökohtainen", "Järjestelmä", "Muu"])),
+    "cs": dict(zip(CATK, ["Hra", "Program", "Web", "Dokument", "Média", "Archiv", "Složka", "Osobní", "Systém", "Ostatní"])),
+    "sk": dict(zip(CATK, ["Hra", "Program", "Web", "Dokument", "Médiá", "Archív", "Priečinok", "Osobné", "Systém", "Ostatné"])),
+    "hu": dict(zip(CATK, ["Játék", "Program", "Web", "Dokumentum", "Média", "Archívum", "Mappa", "Személyes", "Rendszer", "Egyéb"])),
+    "ro": dict(zip(CATK, ["Joc", "Program", "Web", "Document", "Media", "Arhivă", "Dosar", "Personal", "Sistem", "Altele"])),
+    "bg": dict(zip(CATK, ["Игра", "Програма", "Уеб", "Документ", "Медия", "Архив", "Папка", "Лични", "Система", "Други"])),
+    "hr": dict(zip(CATK, ["Igra", "Program", "Web", "Dokument", "Mediji", "Arhiva", "Mapa", "Osobno", "Sustav", "Ostalo"])),
+    "el": dict(zip(CATK, ["Παιχνίδι", "Πρόγραμμα", "Web", "Έγγραφο", "Πολυμέσα", "Αρχείο", "Φάκελος", "Προσωπικά", "Σύστημα", "Άλλα"])),
+    "ar": dict(zip(CATK, ["لعبة", "برنامج", "ويب", "مستند", "وسائط", "أرشيف", "مجلد", "شخصي", "نظام", "أخرى"])),
+    "he": dict(zip(CATK, ["משחק", "תוכנה", "רשת", "מסמך", "מדיה", "ארכיון", "תיקייה", "אישי", "מערכת", "אחר"])),
+    "th": dict(zip(CATK, ["เกม", "โปรแกรม", "เว็บ", "เอกสาร", "มีเดีย", "ไฟล์บีบอัด", "โฟลเดอร์", "ส่วนตัว", "ระบบ", "อื่น ๆ"])),
+    "vi": dict(zip(CATK, ["Trò chơi", "Ứng dụng", "Web", "Tài liệu", "Phương tiện", "Nén", "Thư mục", "Cá nhân", "Hệ thống", "Khác"])),
+    "id": dict(zip(CATK, ["Gim", "Program", "Web", "Dokumen", "Media", "Arsip", "Folder", "Pribadi", "Sistem", "Lainnya"])),
+    "hi": dict(zip(CATK, ["गेम", "प्रोग्राम", "वेब", "दस्तावेज़", "मीडिया", "संग्रह", "फ़ोल्डर", "व्यक्तिगत", "सिस्टम", "अन्य"])),
+    "ms": dict(zip(CATK, ["Permainan", "Perisian", "Web", "Dokumen", "Media", "Arkib", "Folder", "Peribadi", "Sistem", "Lain"])),
+}
+
+MODE_WORD = {
+    "en": {"grid": "Grid", "column": "Dock", "groups": "Groups"},
+    "ko": {"grid": "격자", "column": "도크", "groups": "그룹"},
+    "ja": {"grid": "グリッド", "column": "ドック", "groups": "グループ"},
+    "zh-CN": {"grid": "网格", "column": "停靠", "groups": "分组"},
+    "zh-TW": {"grid": "網格", "column": "停靠", "groups": "群組"},
+    "es": {"grid": "Cuadrícula", "column": "Panel", "groups": "Grupos"},
+    "fr": {"grid": "Grille", "column": "Rail", "groups": "Groupes"},
+    "de": {"grid": "Raster", "column": "Dock", "groups": "Gruppen"},
+    "it": {"grid": "Griglia", "column": "Dock", "groups": "Gruppi"},
+    "pt": {"grid": "Grade", "column": "Dock", "groups": "Grupos"},
+    "ru": {"grid": "Сетка", "column": "Док", "groups": "Группы"},
+    "uk": {"grid": "Сітка", "column": "Док", "groups": "Групи"},
+    "nl": {"grid": "Raster", "column": "Dock", "groups": "Groepen"},
+    "pl": {"grid": "Siatka", "column": "Dok", "groups": "Grupy"},
+    "tr": {"grid": "Izgara", "column": "Dock", "groups": "Gruplar"},
+    "sv": {"grid": "Rutnät", "column": "Dock", "groups": "Grupper"},
+    "da": {"grid": "Gitter", "column": "Dock", "groups": "Grupper"},
+    "no": {"grid": "Rutenett", "column": "Dokk", "groups": "Grupper"},
+    "fi": {"grid": "Ruudukko", "column": "Telakka", "groups": "Ryhmät"},
+    "cs": {"grid": "Mřížka", "column": "Dok", "groups": "Skupiny"},
+    "sk": {"grid": "Mriežka", "column": "Dok", "groups": "Skupiny"},
+    "hu": {"grid": "Rács", "column": "Dokk", "groups": "Csoportok"},
+    "ro": {"grid": "Grilă", "column": "Dock", "groups": "Grupuri"},
+    "bg": {"grid": "Мрежа", "column": "Док", "groups": "Групи"},
+    "hr": {"grid": "Mreža", "column": "Dok", "groups": "Skupine"},
+    "el": {"grid": "Πλέγμα", "column": "Υποδοχή", "groups": "Ομάδες"},
+    "ar": {"grid": "شبكة", "column": "رصيف", "groups": "مجموعات"},
+    "he": {"grid": "רשת", "column": "עגינה", "groups": "קבוצות"},
+    "th": {"grid": "ตาราง", "column": "แท่น", "groups": "กลุ่ม"},
+    "vi": {"grid": "Lưới", "column": "Neo", "groups": "Nhóm"},
+    "id": {"grid": "Kisi", "column": "Dok", "groups": "Grup"},
+    "hi": {"grid": "ग्रिड", "column": "डॉक", "groups": "समूह"},
+    "ms": {"grid": "Grid", "column": "Dok", "groups": "Kumpulan"},
+}
+
+
+NAMES = {"en": "English", "ko": "한국어", "ja": "日本語", "zh-CN": "简体中文", "zh-TW": "繁體中文", "es": "Español", "fr": "Français", "de": "Deutsch", "it": "Italiano", "pt": "Português", "ru": "Русский", "uk": "Українська", "nl": "Nederlands", "pl": "Polski", "tr": "Türkçe", "sv": "Svenska", "da": "Dansk", "no": "Norsk", "fi": "Suomi", "cs": "Čeština", "sk": "Slovenčina", "hu": "Magyar", "ro": "Română", "bg": "Български", "hr": "Hrvatski", "el": "Ελληνικά", "ar": "العربية", "he": "עברית", "th": "ไทย", "vi": "Tiếng Việt", "id": "Indonesia", "hi": "हिन्दी", "ms": "Melayu"}
+
+ORDER = ["en", "ko", "ja", "zh-CN", "zh-TW", "es", "fr", "de", "it", "pt", "ru", "uk", "nl", "pl", "tr", "sv", "da", "no", "fi", "cs", "sk", "hu", "ro", "bg", "hr", "el", "ar", "he", "th", "vi", "id", "hi", "ms"]
+
+# RTL languages (text renders right-to-left; layout is still LTR in tkinter)
+RTL = {"ar", "he"}
+
+# Windows primary-langid -> our code (sublang fixes zh/pt below)
+_PRIMARY = {"1": "ar", "2": "bg", "4": "zh-CN", "5": "cs", "6": "da", "7": "de", "8": "el", "9": "en", "10": "es", "11": "fi", "12": "fr", "13": "he", "16": "it", "17": "ja", "18": "ko", "19": "nl", "20": "no", "21": "pl", "22": "pt", "24": "ro", "25": "ru", "26": "hr", "27": "sk", "29": "sv", "30": "th", "31": "tr", "33": "id", "34": "uk", "42": "vi", "57": "hi", "62": "ms"}
+_SUB = {"zh": {"0x01": "zh-TW", "0x02": "zh-CN", "0x03": "zh-TW", "0x14": "zh-CN", "0x04": "zh-TW"},
+        "zh-CN": {"0x01": "zh-TW", "0x03": "zh-TW"}}
+
+for _l in STR:
+    STR[_l]["mode_word"] = MODE_WORD[_l]
 
 LANG = "en"
 
 
 def detect_lang() -> str:
-    """Primary langid of the Windows UI language (0x12 = Korean)."""
+    """Map the Windows UI language LANGID to a supported code, else 'en'."""
     try:
         lid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-        return "ko" if (lid & 0x3FF) == 0x12 else "en"
+        prim, sub = lid & 0x3FF, (lid >> 10) & 0x3F
+        code = _PRIMARY.get(str(prim))
+        if not code:
+            return "en"
+        if code == "zh-CN" or prim == 4:
+            code = {1: "zh-TW", 2: "zh-CN", 3: "zh-TW", 20: "zh-CN", 4: "zh-TW"}.get(sub, "zh-CN")
+        return code if code in STR else "en"
     except Exception:
         return "en"
 
 
 def set_lang(lang: str | None):
     global LANG
-    LANG = lang if lang in STR else detect_lang()
+    if lang and lang in STR:
+        LANG = lang
+    elif lang and lang.split("-")[0] in {c.split("-")[0] for c in STR}:
+        cand = {c.split("-")[0]: c for c in STR}[lang.split("-")[0]]
+        LANG = cand
+    else:
+        LANG = detect_lang()
     return LANG
 
 
 def t(key: str, **fmt) -> str:
-    s = STR[LANG].get(key, STR["en"].get(key, key))
+    s = STR[LANG].get(key) or STR["en"].get(key, key)
     if isinstance(s, dict):
         return s
     return s.format(**fmt) if fmt else s
 
 
 def cat_label(cat: str) -> str:
-    return CATS[LANG].get(cat, CATS["en"].get(cat, cat))
+    return CATS[LANG].get(cat) or CATS["en"].get(cat, cat)
+
+
+def mode_word(mode: str) -> str:
+    return MODE_WORD[LANG].get(mode) or MODE_WORD["en"].get(mode, mode)
 
 
 def _web_ev(ev: str) -> str:
-    """'game(12)' / 'inconclusive(g3/p2)' → readable 'Game (hits 12)'.
-    ev is the part after 'web:'."""
+    """'game(12)' / 'inconclusive(g3/p2)' -> readable 'Game 12'."""
     head, _, rest = ev.partition("(")
     n = rest.rstrip(")")
-    label = cat_label(head) if head in CATS["en"] else head
     if head == "inconclusive":
         return ev
+    label = cat_label(head) if head in CATS["en"] else head
     return f"{label} {n}" if n else label
 
 
 def src_label(src: str) -> str:
-    """Machine provenance ('rule:target', 'web:game(5)', 'cache:web:game(5)')
-    → localized, human-readable basis shown in the Basis column."""
+    """Machine provenance -> localized, human-readable basis text."""
     if src == "cache":
         return t("src_cache")
     if src.startswith("cache:web:"):

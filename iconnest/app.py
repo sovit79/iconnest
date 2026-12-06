@@ -280,14 +280,15 @@ class App:
         c.bind("<<ComboboxSelected>>", on_screen)
         self._btn(bar2, t("btn_assign"), self._assign_dialog).pack(side="left",
                                                                    padx=(0, 10))
-        lang_map = {"English": "en", "한국어": "ko"}
-        lv = tk.StringVar(value="한국어" if i18n.LANG == "ko" else "English")
-        cl = self._combo(bar2, list(lang_map), lv, width=8)
+        lang_codes = i18n.ORDER
+        lang_disp = [i18n.NAMES[c] for c in lang_codes]
+        lv = tk.StringVar(value=i18n.NAMES.get(i18n.LANG, "English"))
+        cl = self._combo(bar2, lang_disp, lv, width=12)
         cl.pack(side="right")
         self._lbl(bar2, t("lbl_lang")).pack(side="right", padx=(0, 6))
 
         def on_lang(_e=None):
-            lang = lang_map.get(lv.get(), "en")
+            lang = lang_codes[lang_disp.index(lv.get())] if lv.get() in lang_disp else "en"
             if lang == i18n.LANG:
                 return
             i18n.set_lang(lang)
@@ -467,7 +468,7 @@ class App:
 def main():
     ap = argparse.ArgumentParser("iconnest")
     ap.add_argument("--tray", action="store_true", help="start hidden in tray")
-    ap.add_argument("--lang", choices=["en", "ko"], help="override UI language")
+    ap.add_argument("--lang", choices=list(i18n.STR), help="override UI language")
     args, _ = ap.parse_known_args()
     if args.lang:
         i18n.set_lang(args.lang)

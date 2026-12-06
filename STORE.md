@@ -8,7 +8,7 @@
 - 가격: $0.99 티어 (1.00 티어 없음)
 - 카테고리: Productivity > Utilities
 - 나이 등급: 3+ (콘텐츠 없음)
-- 지원 언어: English(미국), 한국어 — 스토어 메타데이터도 두 개 등록
+- 앱 UI 언어: **33개** (en,ko,ja,zh-CN,zh-TW,es,fr,de,it,pt,ru,uk,nl,pl,tr,sv,da,no,fi,cs,sk,hu,ro,bg,hr,el,ar,he,th,vi,id,hi,ms) — Windows UI 언어 자동 감지 + 창에서 즉시 전환. 스토어 메타데이터는 en-US + ko-KR 2개 등록(UI 자체는 33개)
 - 데모/_trial_: 없음 (전액 결제형, 단일 가격)
 
 ## 짧은 설명 (Short description, ≤555자)
@@ -33,11 +33,12 @@ KO: 바탕화면 아이콘을 스캔해 게임·앱·문서를 자동으로 가�
 ## 스크린샷 (이 폴더 목록 = 제출 순서)
 | 파일 | 내용 | 규격 |
 |---|---|---|
-| shots/01_cluster_desktop.png | 정리된 바탕화면(같은 종류 인접) | 1920×1080 |
-| shots/02_window_product.png | 앱 창(분류표+웹 배지) | 1920×1080 |
-| shots/03_screen_assign.png | 분류별 화면 배정_dialog | 1920×1080 |
-| shots/04_i18n_en.png | 영어 UI 전환 | 1920×1080 |
-| shots/hero.png | AI 히어로 배너 | 16:9 |
+| shots/store_01_desktop.png | 정리된 바탕화면(같은 종류 인접) + 캡션 | 1920×1080 |
+| shots/store_02_window.png | 앱 창(분류표+웹 배지) + 캡션 | 1920×1080 |
+| shots/store_03_assign.png | 분류별 화면 배정 다이얼로그 | 1920×1080 |
+| shots/store_04_language.png | 영어 UI + 언어 전환 | 1920×1080 |
+| shots/store_05_languages.png | **33개 언어 드롭다운** (아랍/히브루/태/데바나가리 실글리프) | 1920×1080 |
+| shots/hero.png | AI 히어로 배너 + 타이틀 | 1920×1080 |
 
 ## 키워드
 desktop organizer, icon tidy, icons, arrange, cluster, multitmonitor, cleaner, 정렬, 바탕화면
@@ -47,7 +48,7 @@ desktop organizer, icon tidy, icons, arrange, cluster, multitmonitor, cleaner, �
 2. 스토어용 메타데이터: 위 EN/KO 문구 붙넣기 + shots/ 업로드(1920×1080 이상)
 3. 가격 $0.99, 국가 전체
 4. 개인정보 정책: "수집 없음" 선언 (정책 URL 선택사항)
-5. 패키지: `build/IconNest_1.1.0_x64.msix` 업로드 (서명 불필요 — 스토어가 재서명)
+5. 패키지: `build/IconNest_1.2.0_x64.msix` 업로드 (서명 불필요 — 스토어가 재서명)
 6. 인증 설문: 데이터 수집 없음 / 파일 시스템 접근 = 앱 기능 목적 자동 통과 항목만 체크
 7. Submit
 
@@ -59,4 +60,4 @@ desktop organizer, icon tidy, icons, arrange, cluster, multitmonitor, cleaner, �
 | 화면 배정 | 3중 모니터 강제 배치 | 단위 테스트 4종 통과 |
 | 같은 종류 인접 | reading-order 블록 | 스크린샷 01, 게임→앱→문서 연속 |
 | 되돌리기 | undo 사후 좌표 | 스냅샷 기반 동작 확인 |
-| i18n | EN/KO 전환 | 창 전환 버튼 실물 확인 |
+| i18n | 33개 언어 렌더 | ar/he/th/hi/zh 드롭다운 스톳 실물 토푸 0 (store_05) |

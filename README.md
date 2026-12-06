@@ -30,7 +30,7 @@ iconnest/
   classify.py          규칙 → 웹검색(DDG, 키 불필요) → 캐시(categories.json, 출처 보존)
   layout.py            격자/그룹/도크, 화면 분할(assign_monitors_forced), 같은 종류 클러스터
   pipeline.py          scan/apply_layout/undo — Explorer 스냅 격자 보정 포함
-  i18n.py              EN/KO 문자열 테이블, 언어 감지
+  i18n.py              33개 언어 테이블, LANGID 자동 감지, 스크립트 폴백
   tray.py              트레이+전역 단축키(Ctrl+Alt+I), ctypes 순수 구현
   app.py               tkinter GUI (다크, 색상분류 표, 화면 배정 다이얼로그)
 ```
@@ -39,8 +39,8 @@ iconnest/
 
 ```powershell
 .venv\Scripts\python.exe -m PyInstaller --noconfirm --clean IconNest.spec   # dist\IconNest
-"%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\iconnest.iss      # build\IconNest-Setup-1.1.0.exe
-makeappx pack /d build\stage /p build\IconNest_1.1.0_x64.msix /o            # 스토어 업로드용(무서명)
+"%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\iconnest.iss      # build\IconNest-Setup-1.2.0.exe
+makeappx pack /d build\stage /p build\IconNest_1.2.0_x64.msix /o            # 스토어 업로드용(무서명)
 ```
 
 ## 함정 (실전 검증)
@@ -62,7 +62,7 @@ makeappx pack /d build\stage /p build\IconNest_1.1.0_x64.msix /o            # �
 | 화면 분할 | 3 모니터 강제/배정 시나리오 | 단위 테스트 4종 통과 |
 | 같은 종류 인접 | reading-order 연속 블록 | 1열=게임, 2열=게임→앱, 폴더/압축 후행 |
 | 정확 배치 | 기록 좌표 vs 라이브 좌표 | 56/56 드리프트 0 (노드 스냅 후) |
-| i18n | EN/KO 전환 | 창 콤보로 즉시 전환 확인 |
+| i18n | 33개 언어 드롭다운 렌더 | store_05 실물: ar/he/th/hi/zh 토푸 0 |
 | 설치 게이트 | `/VERYSILENT` → 실행 → 창 클래스 | Installed exe 실행 확인 |
 
 ## 스토어

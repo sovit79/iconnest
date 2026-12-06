@@ -5,7 +5,7 @@
          IgnorableNamespaces="uap rescap">
   <Identity Name="IconNest.DesktopIconOrganizer"
             Publisher="CN=IconNest"
-            Version="1.1.0.0"
+            Version="1.2.0.0"
             ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>IconNest - desktop icon organizer</DisplayName>
@@ -16,6 +16,37 @@
   <Resources>
     <Resource Language="en-US" />
     <Resource Language="ko-KR" />
+    <Resource Language="ja-JP" />
+    <Resource Language="zh-CN" />
+    <Resource Language="zh-TW" />
+    <Resource Language="es-ES" />
+    <Resource Language="fr-FR" />
+    <Resource Language="de-DE" />
+    <Resource Language="it-IT" />
+    <Resource Language="pt-BR" />
+    <Resource Language="ru-RU" />
+    <Resource Language="uk-UA" />
+    <Resource Language="nl-NL" />
+    <Resource Language="pl-PL" />
+    <Resource Language="tr-TR" />
+    <Resource Language="sv-SE" />
+    <Resource Language="da-DK" />
+    <Resource Language="nb-NO" />
+    <Resource Language="fi-FI" />
+    <Resource Language="cs-CZ" />
+    <Resource Language="sk-SK" />
+    <Resource Language="hu-HU" />
+    <Resource Language="ro-RO" />
+    <Resource Language="bg-BG" />
+    <Resource Language="hr-HR" />
+    <Resource Language="el-GR" />
+    <Resource Language="ar-SA" />
+    <Resource Language="he-IL" />
+    <Resource Language="th-TH" />
+    <Resource Language="vi-VN" />
+    <Resource Language="id-ID" />
+    <Resource Language="hi-IN" />
+    <Resource Language="ms-MY" />
   </Resources>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
