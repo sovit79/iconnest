@@ -61,7 +61,16 @@ _GAME_EXT_HINT = {".exe"}  # single-file portable games
 
 _DOC_NAME_RE = re.compile(
     r"(?i)(자료|서류|회생|대출|거래|세금|영수증|보고서|계약|신청서|신청|등록|명세서|"
-    r"invoice|resume|contract|report|tax|cert|license|성적표|이력서|증명|청구서)"
+    r"성적표|이력서|증명|청구서|"
+    r"invoice|resume|contract|report|tax|cert|license|"
+    r"請求書|領収書|報告書|履歴書|契約書|証明書|見積書|申告書|"
+    r"发票|合同|报告|简历|证明|申请|清单|报销|"
+    r"factura|contrato|informe|curr[ií]culum|recibo|solicitud|"
+    r"rechnung|vertrag|bericht|bewerbung|bescheinigung|steuer|"
+    r"fattura|ricevuta|relazione|domanda|"
+    r"фактура|счет-фактура|договор|отчет|отчёт|резюме|справка|заявление|"
+    r"nota fiscal|recibo|relat[oó]rio|curr[ií]culo|"
+    r"facture|contrat|rapport|re[cç]u|demande|imp[oô]t)"
 )
 
 

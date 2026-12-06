@@ -1,12 +1,21 @@
-"""IconNest GUI: scan + classify + arrange the desktop, one click."""
+"""IconNest GUI: scan + classify + arrange the desktop, one click.
+
+All user-visible strings go through i18n (EN default, KO auto-detected);
+changing the language combobox rebuilds the UI in place.
+"""
 from __future__ import annotations
 
+import argparse
+import sys
 import threading
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk
 
-from . import pipeline
-from .layout import LABEL_KO
+from . import i18n, layout, pipeline
+from .i18n import cat_label, is_web, src_label, t
+
+CONFIG = pipeline.APPDATA / "config.json"
 
 CAT_COLOR = {
     "game": "#ff7a45", "program": "#4da3ff", "web": "#9d7bff",
@@ -16,22 +25,163 @@ CAT_COLOR = {
 }
 
 BG, FG, CARD, MUTED = "#14161b", "#e8eaef", "#1d212a", "#8a8f98"
+FONT = ("Segoe UI", 10)
+FONT_B = ("Segoe UI Semibold", 10)
 
 
 class App:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, start_hidden: bool = False):
         self.root = root
         self.items: list[dict] = []
         self.busy = False
-        root.title("IconNest — 데스크톱 아이콘 정리")
+        self.tray = None
+        self.cfg = self._load_cfg()
+        i18n.set_lang(self.cfg.get("lang"))
+        try:
+            self.n_mon = max(1, len(layout.monitors()))
+        except Exception:
+            self.n_mon = 1
+        self._apply_title()
         root.configure(bg=BG)
-        root.geometry("760x560")
+        root.geometry(f"{self.cfg.get('win_w', 860)}x{self.cfg.get('win_h', 580)}")
         self._style()
-        self._toolbar()
-        self._body()
-        self._statusbar()
-        root.after(80, self.scan)
+        self._make_vars()
+        self.container = tk.Frame(root, bg=BG)
+        self.container.pack(fill="both", expand=True)
+        self._rebuild()
+        root.protocol("WM_DELETE_WINDOW", self._on_close)
+        if start_hidden:
+            root.withdraw()
+        else:
+            root.after(80, self.scan)
 
+    # ── config ─────────────────────────────────────────────────────────────
+    def _load_cfg(self) -> dict:
+        try:
+            import json
+            return json.loads(CONFIG.read_text("utf-8"))
+        except Exception:
+            return {}
+
+    def save_cfg(self):
+        try:
+            import json
+            CONFIG.parent.mkdir(parents=True, exist_ok=True)
+            cfg = {
+                "mode": self.mode.get(), "cols": self._int(self.cols, 6),
+                "cellw": self._int(self.cellw, 120),
+                "cellh": self._int(self.cellh, 112),
+                "web_search": self.web_var.get(),
+                "cluster": self.cluster_var.get(),
+                "monitor_mode": self.monitor_mode.get(),
+                "cat_screen": self.cat_screen,
+                "lang": i18n.LANG,
+            }
+            CONFIG.write_text(json.dumps(cfg, ensure_ascii=False), "utf-8")
+        except Exception:
+            pass
+
+    @staticmethod
+    def _int(var, default: int) -> int:
+        try:
+            return int(var.get())
+        except Exception:
+            return default
+
+    def _apply_title(self):
+        self.root.title(t("title"))
+
+    # ── tk vars (survive a language rebuild) ───────────────────────────────
+    def _make_vars(self):
+        self.mode = tk.StringVar(value=self.cfg.get("mode", "groups"))
+        self.web_var = tk.BooleanVar(value=bool(self.cfg.get("web_search", False)))
+        self.cluster_var = tk.BooleanVar(value=bool(self.cfg.get("cluster", True)))
+        self.cols = tk.StringVar(value=str(self.cfg.get("cols", 6)))
+        self.cellw = tk.StringVar(value=str(self.cfg.get("cellw", 120)))
+        self.cellh = tk.StringVar(value=str(self.cfg.get("cellh", 112)))
+        self.monitor_mode = tk.IntVar(value=int(self.cfg.get("monitor_mode", -1)))
+        self.cat_screen: dict[str, int] = {
+            str(k): int(v) for k, v in (self.cfg.get("cat_screen") or {}).items()}
+
+    def _screen_values(self) -> list[tuple[str, int]]:
+        """(label, monitor index); -1 = auto (keep per screen)."""
+        out = [(t("screen_auto"), -1)]
+        for i in range(self.n_mon):
+            out.append((t("screen_n", n=i + 1), i))
+        return out
+
+    # ── tray integration ───────────────────────────────────────────────────
+    def start_tray(self):
+        from . import tray as T
+        if self.tray:
+            return
+        self.tray = T.Tray(on_action=self._tray_action, tooltip=t("traytip_default"))
+        if not self.tray.start():
+            self.tray = None
+            self.say(t("st_tray_fail"))
+
+    def _tray_action(self, name: str):
+        if name in ("groups", "grid", "column"):
+            self.root.after(0, lambda: self._quick_arrange(name))
+        elif name == "scan":
+            self.root.after(0, lambda: self.scan(web=True))
+        elif name == "undo":
+            self.root.after(0, self.undo)
+        elif name == "open":
+            self.root.after(0, self.show_window)
+        elif name == "autostart":
+            self._toggle_autostart()
+        elif name == "quit":
+            self.save_cfg()
+            self.root.after(0, self.root.destroy)
+
+    def _toggle_autostart(self):
+        from . import tray as T
+        try:
+            if getattr(sys, "frozen", False):
+                cmd = f'"{sys.executable}" --tray'
+            else:
+                root_dir = Path(__file__).resolve().parent.parent
+                pyw = root_dir / ".venv" / "Scripts" / "pythonw.exe"
+                entry = root_dir / "launcher.py"
+                cmd = f'"{pyw}" "{entry}" --tray'
+            want = not T.autostart_enabled()
+            T.autostart_set(want, cmd)
+            if self.tray:
+                self.tray.autostart = want
+            self.say(t("st_autostart_on" if want else "st_autostart_off"))
+        except Exception as e:
+            self.say(t("st_autostart_err", e=e))
+
+    def _quick_arrange(self, mode: str):
+        self.mode.set(mode)
+        if not self.items:
+            self.scan()
+            self.root.after(1200, lambda: self.apply())
+        else:
+            self.apply()
+
+    def show_window(self):
+        self.root.deiconify()
+        self.root.lift()
+        try:
+            import ctypes
+            ctypes.windll.user32.SetForegroundWindow(self.root.winfo_id())
+        except Exception:
+            pass
+
+    def _on_close(self):
+        # X hides to tray when tray is active, quits otherwise
+        if self.tray:
+            self.save_cfg()
+            self.root.withdraw()
+            if self.items:
+                self.apply()
+        else:
+            self.save_cfg()
+            self.root.destroy()
+
+    # ── chrome ─────────────────────────────────────────────────────────────
     def _style(self):
         s = ttk.Style(self.root)
         s.theme_use("clam")
@@ -40,70 +190,173 @@ class App:
         s.configure("Treeview.Heading", background="#232936", foreground=FG,
                     borderwidth=0)
         s.map("Treeview", background=[("selected", "#2f4a6e")])
-        s.configure("TNotebook", background=BG, borderwidth=0)
-        s.configure("TNotebook.Tab", background=CARD, foreground=MUTED)
+        s.configure("TCombobox", fieldbackground=CARD, background=CARD,
+                    foreground=FG, arrowcolor=FG)
+        self.root.option_add("*TCombobox*Listbox.background", CARD)
+        self.root.option_add("*TCombobox*Listbox.foreground", FG)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#2f4a6e")
 
     def _btn(self, parent, text, cmd, accent=False):
-        b = tk.Button(parent, text=text, command=cmd, relief="flat", bd=0,
-                      font=("Segoe UI Semibold", 10),
-                      bg="#3f8cff" if accent else CARD, fg=FG,
-                      activebackground="#5a9dff" if accent else "#272d3a",
-                      activeforeground=FG, padx=14, pady=7, cursor="hand2")
-        return b
+        return tk.Button(parent, text=text, command=cmd, relief="flat", bd=0,
+                         font=FONT_B, bg="#3f8cff" if accent else CARD, fg=FG,
+                         activebackground="#5a9dff" if accent else "#272d3a",
+                         activeforeground=FG, padx=14, pady=7, cursor="hand2")
+
+    def _lbl(self, parent, text):
+        return tk.Label(parent, text=text, bg=BG, fg=MUTED, font=FONT)
+
+    def _combo(self, parent, values, var, width=18):
+        c = ttk.Combobox(parent, values=values, textvariable=var, width=width,
+                         state="readonly")
+        c.configure(font=FONT)
+        return c
+
+    def _spin(self, parent, var, lo, hi, width, inc=1):
+        return tk.Spinbox(parent, from_=lo, to=hi, increment=inc,
+                          textvariable=var, width=width, bg=CARD, fg=FG,
+                          buttonbackground=CARD, insertbackground=FG,
+                          relief="flat", font=FONT, command=self.save_cfg)
+
+    def _rebuild(self):
+        for w in self.container.winfo_children():
+            w.destroy()
+        self._toolbar()
+        self._statusbar()
+        self._traybar()
+        self._body()
 
     def _toolbar(self):
-        bar = tk.Frame(self.root, bg=BG)
+        bar = tk.Frame(self.container, bg=BG)
         bar.pack(fill="x", padx=14, pady=(12, 6))
-        self.b_scan = self._btn(bar, "스캔 · 분류", self.scan)
-        self.b_web = self._btn(bar, "웹검색 포함", lambda: self.scan(web=True))
-        self.b_apply = self._btn(bar, "배열 적용", self.apply, accent=True)
-        self.b_undo = self._btn(bar, "되돌리기", self.undo)
+        self.b_scan = self._btn(bar, t("btn_scan"), lambda: self.scan())
+        self.b_web = self._btn(bar, t("btn_web"), lambda: self.scan(web=True))
+        self.b_apply = self._btn(bar, t("btn_apply"), self.apply, accent=True)
+        self.b_undo = self._btn(bar, t("btn_undo"), self.undo)
         for i, b in enumerate((self.b_scan, self.b_web, self.b_apply, self.b_undo)):
             b.grid(row=0, column=i, padx=(0, 8), sticky="w")
 
-        tk.Label(bar, text="모양:", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 10)).grid(row=1, column=0, sticky="w", pady=(10, 0))
-        self.mode = tk.StringVar(value="groups")
+        # row 1: shape radio + web check + grid params
+        self._lbl(bar, t("lbl_shape")).grid(row=1, column=0, sticky="w", pady=(10, 0))
         box = tk.Frame(bar, bg=BG)
         box.grid(row=1, column=1, columnspan=3, sticky="w", pady=(8, 0))
-        for text, val in (("분류별 그룹", "groups"), ("격자", "grid"),
-                          ("오른쪽 열(도크)", "column")):
+        for text, val in ((t("mode_groups"), "groups"), (t("mode_grid"), "grid"),
+                          (t("mode_column"), "column")):
             rb = tk.Radiobutton(box, text=text, value=val, variable=self.mode,
                                 bg=BG, fg=FG, selectcolor=CARD,
                                 activebackground=BG, activeforeground=FG,
-                                font=("Segoe UI", 10))
+                                font=FONT, command=self.save_cfg)
             rb.pack(side="left", padx=(0, 14))
-        tk.Label(box, text="격자 열:", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 10)).pack(side="left")
-        self.cols = tk.Spinbox(box, from_=1, to=12, width=3,
-                               bg=CARD, fg=FG, buttonbackground=CARD,
-                               insertbackground=FG, relief="flat")
-        self.cols.delete(0, "end")
-        self.cols.insert(0, "6")
-        self.cols.pack(side="left", padx=(4, 12))
-        tk.Label(box, text="칸 크기:", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 10)).pack(side="left")
-        self.cellw = tk.Spinbox(box, from_=80, to=300, increment=4, width=4,
-                                bg=CARD, fg=FG, buttonbackground=CARD,
-                                insertbackground=FG, relief="flat")
-        self.cellw.delete(0, "end")
-        self.cellw.insert(0, "120")
-        self.cellw.pack(side="left", padx=4)
-        tk.Label(box, text="x", bg=BG, fg=MUTED).pack(side="left")
-        self.cellh = tk.Spinbox(box, from_=80, to=300, increment=4, width=4,
-                                bg=CARD, fg=FG, buttonbackground=CARD,
-                                insertbackground=FG, relief="flat")
-        self.cellh.delete(0, "end")
-        self.cellh.insert(0, "112")
-        self.cellh.pack(side="left", padx=4)
+        tk.Checkbutton(box, text=t("chk_web"), variable=self.web_var, bg=BG,
+                       fg=MUTED, selectcolor=CARD, activebackground=BG,
+                       activeforeground=FG, font=FONT,
+                       command=self.save_cfg).pack(side="left", padx=(0, 14))
+        tk.Checkbutton(box, text=t("chk_cluster"), variable=self.cluster_var, bg=BG,
+                       fg=MUTED, selectcolor=CARD, activebackground=BG,
+                       activeforeground=FG, font=FONT,
+                       command=self.save_cfg).pack(side="left", padx=(0, 14))
+        self._lbl(box, t("lbl_cols")).pack(side="left")
+        self._spin(box, self.cols, 1, 12, 3).pack(side="left", padx=(4, 12))
+        self._lbl(box, t("lbl_cell")).pack(side="left")
+        self._spin(box, self.cellw, 80, 300, 4, inc=4).pack(side="left", padx=4)
+        self._lbl(box, "x").pack(side="left")
+        self._spin(box, self.cellh, 80, 300, 4, inc=4).pack(side="left", padx=4)
 
+        # row 2: which screen + per-category dialog + language
+        bar2 = tk.Frame(self.container, bg=BG)
+        bar2.pack(fill="x", padx=14)
+        self._lbl(bar2, t("lbl_screen")).pack(side="left")
+        vals = self._screen_values()
+        self._screen_map = {lab: mi for lab, mi in vals}
+        cur = self.monitor_mode.get()
+        lab_cur = next((l for l, mi in vals if mi == cur), vals[0][0])
+        self._screen_var = tk.StringVar(value=lab_cur)
+        c = self._combo(bar2, [l for l, _ in vals], self._screen_var, width=22)
+        c.pack(side="left", padx=(6, 10))
+
+        def on_screen(_e=None):
+            self.monitor_mode.set(self._screen_map.get(self._screen_var.get(), -1))
+            self.save_cfg()
+
+        c.bind("<<ComboboxSelected>>", on_screen)
+        self._btn(bar2, t("btn_assign"), self._assign_dialog).pack(side="left",
+                                                                   padx=(0, 10))
+        lang_map = {"English": "en", "한국어": "ko"}
+        lv = tk.StringVar(value="한국어" if i18n.LANG == "ko" else "English")
+        cl = self._combo(bar2, list(lang_map), lv, width=8)
+        cl.pack(side="right")
+        self._lbl(bar2, t("lbl_lang")).pack(side="right", padx=(0, 6))
+
+        def on_lang(_e=None):
+            lang = lang_map.get(lv.get(), "en")
+            if lang == i18n.LANG:
+                return
+            i18n.set_lang(lang)
+            self.save_cfg()
+            self._apply_title()
+            self._rebuild()
+            if self.tray:
+                self.tray.refresh_tip(t("traytip_default"))
+
+        cl.bind("<<ComboboxSelected>>", on_lang)
+
+    # ── category → screen dialog ───────────────────────────────────────────
+    def _assign_dialog(self):
+        top = tk.Toplevel(self.root)
+        top.title(t("assign_title"))
+        top.configure(bg=BG)
+        top.transient(self.root)
+        top.resizable(False, False)
+        tk.Label(top, text=t("assign_hint"), bg=BG, fg=MUTED,
+                 font=FONT).pack(anchor="w", padx=14, pady=(12, 6))
+        vals = self._screen_values()
+        labs = [l for l, _ in vals]
+        smap = {l: mi for l, mi in vals}
+        rows: list[tuple[str, tk.StringVar]] = []
+        grid = tk.Frame(top, bg=BG)
+        grid.pack(fill="both", expand=True, padx=14, pady=(0, 8))
+        present = {it["cat"] for it in self.items}
+        cats = [c for c in layout.ORDER if not present or c in present] or list(layout.ORDER)
+        for r, cat in enumerate(cats):
+            self._lbl(grid, cat_label(cat)).grid(row=r, column=0, sticky="w",
+                                                 padx=(0, 14), pady=3)
+            mi = self.cat_screen.get(cat, -1)
+            lab = next((l for l, m in vals if m == mi), labs[0])
+            v = tk.StringVar(value=lab)
+            self._combo(grid, labs, v, width=22).grid(row=r, column=1, pady=3)
+            rows.append((cat, v))
+        btns = tk.Frame(top, bg=BG)
+        btns.pack(fill="x", padx=14, pady=(0, 12))
+
+        def ok():
+            for cat, v in rows:
+                mi = smap.get(v.get(), -1)
+                if mi >= 0:
+                    self.cat_screen[cat] = mi
+                else:
+                    self.cat_screen.pop(cat, None)
+            self.save_cfg()
+            top.destroy()
+
+        def reset():
+            self.cat_screen.clear()
+            self.save_cfg()
+            top.destroy()
+
+        self._btn(btns, t("assign_close"), top.destroy).pack(side="left")
+        self._btn(btns, t("assign_reset"), reset).pack(side="right")
+        self._btn(btns, t("assign_ok"), ok, accent=True).pack(side="right",
+                                                              padx=(0, 6))
+
+    # ── list / status ──────────────────────────────────────────────────────
     def _body(self):
-        wrap = tk.Frame(self.root, bg=BG)
+        wrap = tk.Frame(self.container, bg=BG)
         wrap.pack(fill="both", expand=True, padx=14, pady=4)
         cols = ("cat", "src", "name", "target")
         self.tree = ttk.Treeview(wrap, columns=cols, show="headings")
-        for cid, text, w in ((cols[0], "분류", 90), (cols[1], "근거", 110),
-                             (cols[2], "이름", 300), (cols[3], "대상", 240)):
+        for cid, text, w in ((cols[0], t("col_cat"), 120),
+                             (cols[1], t("col_src"), 130),
+                             (cols[2], t("col_name"), 300),
+                             (cols[3], t("col_target"), 240)):
             self.tree.heading(cid, text=text)
             self.tree.column(cid, width=w, anchor="w")
         for cat, color in CAT_COLOR.items():
@@ -112,11 +365,25 @@ class App:
         self.tree.configure(yscrollcommand=vs.set)
         self.tree.pack(side="left", fill="both", expand=True)
         vs.pack(side="left", fill="y")
+        if self.items:
+            self._fill(self.items)
 
     def _statusbar(self):
-        self.status = tk.Label(self.root, text="준비", anchor="w", bg="#0f1115",
-                               fg=MUTED, padx=12, pady=6, font=("Segoe UI", 9))
+        self.status = tk.Label(self.container, text=t("status_ready"), anchor="w",
+                               bg="#0f1115", fg=MUTED, padx=12, pady=6,
+                               font=("Segoe UI", 9))
         self.status.pack(fill="x", side="bottom")
+
+    def _traybar(self):
+        bar = tk.Frame(self.container, bg=BG)
+        bar.pack(fill="x", side="bottom")
+        self.b_tray = self._btn(bar, t("btn_tray"), self._quit_to_tray)
+        self.b_tray.pack(side="right", padx=14, pady=4)
+
+    def _quit_to_tray(self):
+        self.start_tray()
+        self.save_cfg()
+        self.root.withdraw()
 
     # ── actions ────────────────────────────────────────────────────────────
     def say(self, text):
@@ -126,43 +393,60 @@ class App:
         if self.busy:
             return
         self.busy = True
-        self.say("웹검색 중..." if web else "스캔 중...")
+        use_web = bool(web or self.web_var.get())
+        self.say(t("st_web") if use_web else t("st_scanning"))
 
         def work():
-            items = pipeline.scan(use_web=web)
+            items = pipeline.scan(use_web=use_web)
             self.root.after(0, lambda: self._fill(items))
         threading.Thread(target=work, daemon=True).start()
 
     def _fill(self, items):
-        self.items = items
-        self.tree.delete(*self.tree.get_children())
-        for it in sorted(items, key=lambda t: (t["cat"], t["name"])):
-            tgt = str(it.get("path") or it.get("target") or "")
-            self.tree.insert("", "end", tags=(it["cat"],), values=(
-                LABEL_KO.get(it["cat"], it["cat"]), it["src"], it["name"], tgt))
         from collections import Counter
+        self.items = items
+        if not hasattr(self, "tree"):
+            self.busy = False
+            return
+        self.tree.delete(*self.tree.get_children())
+        for it in sorted(items, key=lambda d: (d["cat"], d["name"])):
+            tgt = str(it.get("path") or it.get("target") or "")
+            badge = t("web_badge") if is_web(it["src"]) else ""
+            self.tree.insert("", "end", tags=(it["cat"],), values=(
+                cat_label(it["cat"]) + badge, src_label(it["src"]),
+                it["name"], tgt))
         c = Counter(i["cat"] for i in items)
-        summary = " · ".join(f"{LABEL_KO.get(k, k)} {v}" for k, v in c.most_common())
-        self.say(f"{len(items)}개 아이콘 — {summary}")
+        summary = " · ".join(f"{cat_label(k)} {v}" for k, v in c.most_common())
+        msg = t("items_summary", n=len(items), detail=summary)
+        web_c = Counter(i["cat"] for i in items if is_web(i["src"]))
+        if web_c:
+            detail = " · ".join(f"{cat_label(k)} {v}" for k, v in web_c.most_common())
+            msg += t("web_summary", n=sum(web_c.values()), detail=detail)
+        self.say(msg)
         self.busy = False
 
     def apply(self):
         if self.busy or not self.items:
-            self.say("먼저 스캔하세요")
+            self.say(t("st_scan_first"))
             return
         self.busy = True
-        self.say("배열 중...")
-        try:
-            cols = int(self.cols.get())
-            cell = (int(self.cellw.get()), int(self.cellh.get()))
-        except ValueError:
-            cols, cell = 6, (120, 112)
+        self.say(t("st_arranging"))
+        cols = self._int(self.cols, 6)
+        cell = (self._int(self.cellw, 120), self._int(self.cellh, 112))
+        mode = self.mode.get()
+        mon = self.monitor_mode.get()
+        cat_screen = dict(self.cat_screen)
+        cluster = bool(self.cluster_var.get())
 
         def work():
-            n = pipeline.apply_layout(self.items, mode=self.mode.get(),
-                                      cols=cols, cell=cell)
-            self.say(f"{n}개 아이콘 배열 완료 (되돌리기 가능)")
+            n = pipeline.apply_layout(self.items, mode=mode, cols=cols, cell=cell,
+                                      monitor_mode=mon, cat_screen=cat_screen,
+                                      cluster=cluster)
+            self.say(t("st_applied", n=n))
             self.busy = False
+            self.save_cfg()
+            if self.tray:
+                self.tray.refresh_tip(t("traytip_last",
+                                         mode=t("mode_word").get(mode, mode)))
         threading.Thread(target=work, daemon=True).start()
 
     def undo(self):
@@ -173,16 +457,25 @@ class App:
         def work():
             try:
                 n = pipeline.undo()
-                self.say(f"{n}개 위치 되돌림")
+                self.say(t("st_undone", n=n))
             except FileNotFoundError:
-                self.say("되돌릴 스냅샷이 없습니다")
+                self.say(t("st_no_snap"))
             self.busy = False
         threading.Thread(target=work, daemon=True).start()
 
 
 def main():
+    ap = argparse.ArgumentParser("iconnest")
+    ap.add_argument("--tray", action="store_true", help="start hidden in tray")
+    ap.add_argument("--lang", choices=["en", "ko"], help="override UI language")
+    args, _ = ap.parse_known_args()
+    if args.lang:
+        i18n.set_lang(args.lang)
     root = tk.Tk()
-    App(root)
+    app = App(root, start_hidden=args.tray)
+    app.start_tray()          # tray always on; X hides to it
+    if args.tray:
+        app.scan()            # silent background pass keeps cache warm
     root.mainloop()
 
 

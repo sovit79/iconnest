@@ -18,11 +18,26 @@ user32 = ctypes.windll.user32
 
 ORDER = ["game", "program", "web", "document", "media", "archive", "folder",
          "personal", "other"]
-LABEL_KO = {
-    "game": "게임", "program": "프로그램", "web": "웹", "document": "문서",
-    "media": "이미지/미디어", "archive": "압축", "folder": "폴더",
-    "personal": "개인", "system": "시스템", "other": "기타",
-}
+# Category display labels moved to i18n.cat_label() (EN default + KO).
+
+
+def _kind_key(it: dict) -> tuple:
+    """Sort key that keeps same-kind icons adjacent: category order first,
+    then the folder/app they belong to (target dir), then name."""
+    try:
+        rank = ORDER.index(it["cat"])
+    except ValueError:
+        rank = len(ORDER)
+    tgt = str(it.get("target") or it.get("path") or "").lower()
+    if tgt.startswith("steam://") or tgt.startswith("battlenet://"):
+        fam = "launcher:" + tgt.split("://")[0]
+    else:
+        fam = str(Path(tgt).parent) if tgt else ""
+    return (rank, fam, (it.get("name") or "").lower())
+
+
+def sort_same_kind(items: list[dict]) -> list[dict]:
+    return sorted(items, key=_kind_key)
 
 
 def monitors() -> list[tuple[int, int, int, int]]:
@@ -58,6 +73,7 @@ def monitor_of(x: int, y: int, mons: list[tuple]) -> int:
 
 
 def assign_monitors(items: list[dict], mons: list[tuple]) -> dict[int, list[dict]]:
+    """Default split: every icon stays on the monitor it currently sits on."""
     per: dict[int, list[dict]] = {i: [] for i in range(len(mons))}
     for it in items:
         cx = it["x"] + 40
@@ -66,13 +82,33 @@ def assign_monitors(items: list[dict], mons: list[tuple]) -> dict[int, list[dict
     return per
 
 
+def assign_monitors_forced(items: list[dict], mons: list[tuple], target: int,
+                           cat_screen: dict[str, int] | None = None
+                           ) -> dict[int, list[dict]]:
+    """User-driven split.
+
+    target: -1 = auto (keep per screen), else put everything on monitor
+            `target`, except categories explicitly mapped in cat_screen
+            ({cat: monitor_index}, -1/absent = auto per screen).
+    """
+    per: dict[int, list[dict]] = {i: [] for i in range(len(mons))}
+    cs = cat_screen or {}
+    for it in items:
+        mi = cs.get(it["cat"], target)
+        if mi is None or mi < 0 or mi >= len(mons):
+            mi = monitor_of(it["x"] + 40, it["y"] + 40, mons)
+        per[mi].append(it)
+    return {i: g for i, g in per.items() if g}
+
+
 def layout_grid(items: list[dict], work: tuple, cols: int, cell: tuple,
-                margin: int = 14) -> None:
+                margin: int = 14, cluster: bool = False) -> None:
     l, t, r, b = work
     x0, y0 = l + margin, t + margin
     cols = max(1, cols)
     rows = max(1, (b - t - 2 * margin) // cell[1])
-    for n, it in enumerate(items):
+    seq = sort_same_kind(items) if cluster else items
+    for n, it in enumerate(seq):
         # fill columns first so category runs read vertically? no — row-major
         i = n
         c, rw = i % cols, i // cols
@@ -81,13 +117,17 @@ def layout_grid(items: list[dict], work: tuple, cols: int, cell: tuple,
 
 
 def layout_groups(items: list[dict], work: tuple, cell: tuple,
-                  zone_gap: int = 26, margin: int = 14) -> None:
+                  zone_gap: int = 26, margin: int = 14,
+                  cluster: bool = True) -> None:
     """Each category gets a vertical zone; zones flow left->right, wrapping
     rows whose height is the tallest zone placed in it."""
     l, t, r, b = work
     zones: dict[str, list[dict]] = {}
     for it in items:
         zones.setdefault(it["cat"], []).append(it)
+    if cluster:
+        for g in zones.values():
+            g.sort(key=_kind_key)   # same publisher/app adjacent inside zone
     x, y = l + margin, t + margin
     row_h = 0
 
@@ -121,11 +161,12 @@ def layout_groups(items: list[dict], work: tuple, cell: tuple,
 
 
 def layout_columns(items: list[dict], work: tuple, cell: tuple, n_cols: int = 3,
-                   margin: int = 14) -> None:
+                   margin: int = 14, cluster: bool = False) -> None:
     """Dock style: pinned to the RIGHT edge, top-down per column."""
     l, t, r, b = work
     rows = max(1, (b - t - 2 * margin) // cell[1])
-    for n, it in enumerate(items):
+    seq = sort_same_kind(items) if cluster else items
+    for n, it in enumerate(seq):
         c = n // rows          # fill rightmost column first
         rw = n % rows
         x = r - margin - cell[0] * (c + 1)
