@@ -5,7 +5,7 @@
          IgnorableNamespaces="uap rescap">
   <Identity Name="IconNest.DesktopIconOrganizer"
             Publisher="CN=IconNest"
-            Version="1.0.0.1"
+            Version="1.1.0.0"
             ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>IconNest - desktop icon organizer</DisplayName>

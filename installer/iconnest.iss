@@ -1,6 +1,6 @@
 ; IconNest per-user installer (no admin). Build: ISCC.exe installer\iconnest.iss
 #define MyAppName "IconNest"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "sovit79"
 #define MyAppExeName "IconNest.exe"
 
@@ -30,13 +30,21 @@ ShowLanguageDialog=yes
 Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
-[Tasks:english]
-Name: "autostart"; Description: "Start IconNest when I log in"; GroupDescription: "Behavior:"; Flags: unchecked
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional:"
+[CustomMessages]
+english.TasksGroupBehavior=Behavior:
+korean.TasksGroupBehavior=동작:
+english.TasksGroupAdditional=Additional:
+korean.TasksGroupAdditional=추가:
+english.TaskAutostart=Start IconNest when I log in
+korean.TaskAutostart=로그인 시 IconNest 자동 실행
+english.TaskDesktopIcon=Create a desktop shortcut
+korean.TaskDesktopIcon=바탕화면 바로 가기 추가
+english.RunLaunch=Launch {#MyAppName}
+korean.RunLaunch={#MyAppName} 실행
 
-[Tasks:korean]
-Name: "autostart"; Description: "로그인 시 IconNest 자동 실행"; GroupDescription: "동작:"; Flags: unchecked
-Name: "desktopicon"; Description: "바탕화면 바로 가기 추가"; GroupDescription: "추가:"
+[Tasks]
+Name: "autostart"; Description: "{cm:TaskAutostart}"; GroupDescription: "{cm:TasksGroupBehavior}"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:TaskDesktopIcon}"; GroupDescription: "{cm:TasksGroupAdditional}"
 
 [Files]
 Source: "..\dist\{#MyAppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -51,11 +59,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
     ValueType: string; ValueName: "{#MyAppName}"; \
     ValueData: """{app}\{#MyAppExeName}"" --tray"; Flags: uninsdeletevalue; Tasks: autostart
 
-[Run:english]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
-
-[Run:korean]
-Filename: "{app}\{#MyAppExeName}"; Description: "{#MyAppName} 실행"; Flags: nowait postinstall skipifsilent
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:RunLaunch}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "taskkill.exe"; Parameters: "/IM {#MyAppExeName} /F"; Flags: runhidden; RunOnceId: "Kill{#MyAppName}"

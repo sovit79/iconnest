@@ -1,0 +1,70 @@
+# IconNest — 바탕화면 아이콘 분류·정리 앱
+
+Windows 바탕화면의 아이콘을 **실제 ListView를 읽어서** 스캔하고, 게임/프로그램/문서/미디어/압축/폴더로 자동 분류한 뒤, 모니터별로 깔끔하게 묶어 배치한다. 파일은 이동하지 않고 아이콘 좌표만 움직인다. 되돌리기는 항상 가능.
+
+MS Store 등록용 유료 앱 ($0.99). 이 저장소는 비공개다.
+
+```
+스캔 → 분류(캐시) → [웹검색 보강] → 화면/배열 결정 → 적용 → (되돌리기)
+```
+
+## 왜 기존 도구와 다른가
+
+| | 정렬 도구 | IconNest |
+|---|---|---|
+| 아이콘 "무엇인지" 판단 | ✕ (이름/종료자만) | ✓ PE 버전정보 + 설치 레지스트리 + 대상 경로 + 웹검색 |
+| 게임 vs 런처 구분 | ✕ | ✓ (Steam 클라이언트=프로그램, steam://게임=게임) |
+| 멀티모니터 전략 | 단순 격자 | 자동 유지 / 한 화면 집결 / **분류별 화면 배정** |
+| 근거 투명성 | 없음 | 분류 근거 컬럼 (규칙/캐시/웹 + 승수), `⌕웹` 배지 |
+| 되돌리기 | 제한적 | 전체 스냅샷 기반 |
+| 언어 | — | EN 기본 + KO, OS 언어 자동 감지, 실시간 전환 |
+
+## 구조
+
+```
+launcher.py            진입점 (PyInstaller용)
+iconnest/
+  desk.py              SHELLDLL_DefView → SysListView32 원격 읽기/쓰기 (VirtualAllocEx)
+  resolve.py           데스크톱 실제 폴더 2곳(CSIDL 0x0+0x19) → 이름→경로 매칭
+  win.py               PE 버전정보(FileVersion.dll), 설치 레지스트리 → 게시자 DB
+  classify.py          규칙 → 웹검색(DDG, 키 불필요) → 캐시(categories.json, 출처 보존)
+  layout.py            격자/그룹/도크, 화면 분할(assign_monitors_forced), 같은 종류 클러스터
+  pipeline.py          scan/apply_layout/undo — Explorer 스냅 격자 보정 포함
+  i18n.py              EN/KO 문자열 테이블, 언어 감지
+  tray.py              트레이+전역 단축키(Ctrl+Alt+I), ctypes 순수 구현
+  app.py               tkinter GUI (다크, 색상분류 표, 화면 배정 다이얼로그)
+```
+
+## 빌드
+
+```powershell
+.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean IconNest.spec   # dist\IconNest
+"%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\iconnest.iss      # build\IconNest-Setup-1.1.0.exe
+makeappx pack /d build\stage /p build\IconNest_1.1.0_x64.msix /o            # 스토어 업로드용(무서명)
+```
+
+## 함정 (실전 검증)
+
+1. **아이템 좌표는 ListView 클라이언트 공간** — 모니터 work rect에서 `GetWindowRect(listview)` 원점을 빼야 올바른 모니터에 배정된다.
+2. **Explorer의 align-to-grid는 좌표 하드 스냅 + 점프 보정 진동**. 임의 좌표 반복 보정은 실패한다. 전부 하단으로 대피 → 앵커 노드 1개 읽기 → 대상 좌표를 노드 격자로 스냅 → 빈 노드 기록 = 정확 착지.
+3. **LVS_AUTOARRANGE를 먼저 꺼야** 이동이 되돌아가지 않는다.
+4. 트레이 스레드 wndproc은 실제 메서드여야 한다 (`_wnd`). 존재 없는 참조는 스레드만 조용히 죽는다.
+5. `ctypes.wintypes`에 `MONITORINFOEXW`·`UINT_PTR` 없다. 핸들/메모리 반환은 restype를 `c_void_p`로 선언 안 하면 ASLR 주소에서 터진다 — 한 번 되고 한 번 안 되는 최악의 형태.
+6. 게시자 부분 문자열 토큰 지뢰 ("ea"가 삼성 프린터를 잡는다). 사전 경계/긴 토큰만. 규칙을 바꾸면 categories.json을 삭제해 캐시 오염을 풀 것.
+7. Inno: 언어별 `[Tasks:english]` 분기보다 `[CustomMessages]` + `{cm:}`가 안전하다 (공통 섹션의 task 참조 검증 문제).
+
+## 검증 — 성공 판정은 결과물로만 (2026-12-07)
+
+| 주장 | 통과 조건 | 관찰 |
+|---|---|---|
+| 스캔 | 59개 라이브 아이콘 | 58 배열 + 휴지통(시스템) 제외 정상 |
+| 웹 근거 표시 | `⌕웹` 배지 + `웹:게임 12` | 스크린샷 rv_raw_02 확인 |
+| 화면 분할 | 3 모니터 강제/배정 시나리오 | 단위 테스트 4종 통과 |
+| 같은 종류 인접 | reading-order 연속 블록 | 1열=게임, 2열=게임→앱, 폴더/압축 후행 |
+| 정확 배치 | 기록 좌표 vs 라이브 좌표 | 56/56 드리프트 0 (노드 스냅 후) |
+| i18n | EN/KO 전환 | 창 콤보로 즉시 전환 확인 |
+| 설치 게이트 | `/VERYSILENT` → 실행 → 창 클래스 | Installed exe 실행 확인 |
+
+## 스토어
+
+등록 자산과 제출 절차는 [STORE.md](STORE.md). 결제/제출 클릭은 사람 몫.
