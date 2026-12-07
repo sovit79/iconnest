@@ -4,6 +4,11 @@ Windows 바탕화면의 아이콘을 **실제 ListView를 읽어서** 스캔하�
 
 MS Store 등록용 유료 앱 ($0.99). 이 저장소는 비공개다.
 
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 (승인 완료 후 활성)
+- 소개 페이지: https://gridtile.xyz/iconnest.html
+- 개인정보 처리방침: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (원문 `docs/PRIVACY_POLICY_KO.md`)
+- 릴리스(설치 파일): https://github.com/sovit79/iconnest/releases
+
 ```
 스캔 → 분류(캐시) → [웹검색 보강] → 화면/배열 결정 → 적용 → (되돌리기)
 ```
@@ -17,7 +22,7 @@ MS Store 등록용 유료 앱 ($0.99). 이 저장소는 비공개다.
 | 멀티모니터 전략 | 단순 격자 | 자동 유지 / 한 화면 집결 / **분류별 화면 배정** |
 | 근거 투명성 | 없음 | 분류 근거 컬럼 (규칙/캐시/웹 + 승수), `⌕웹` 배지 |
 | 되돌리기 | 제한적 | 전체 스냅샷 기반 |
-| 언어 | — | EN 기본 + KO, OS 언어 자동 감지, 실시간 전환 |
+| 언어 | — | **33개 언어** UI, OS 언어 자동 감지, 실시간 전환 |
 
 ## 구조
 
