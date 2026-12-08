@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IconNest — 바탕화면 아이콘 분류·정리 앱</title>
+<meta name="description" content="Windows 바탕화면 아이콘을 실제 ListView에서 읽어 게임/프로그램/문서로 자동 분류하고 모니터별 격자로 정리. 33개 언어. MS Store $0.99, GitHub 릴리스 무료.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IconNest — 바탕화면 아이콘 분류·정리 앱">
+<meta property="og:description" content="산발한 아이콘을 읽어서, 분류하고, 모니터별 격자로. 파일은 움직이지 않는다.">
+<meta property="og:image" content="https://raw.githubusercontent.com/sovit79/iconnest/main/docs/images/banner.png">
+<meta property="og:url" content="https://sovit79.github.io/iconnest/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{
+    --bg:#0A1628; --panel:#101E33; --panel2:#16233A; --stroke:#2A3A55; --stroke2:#2E4A6F;
+    --ink:#E8EEF7; --dim:#8FA3BF; --orange:#FF8C1A; --amber:#FFB347; --cyan:#2EC4D6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Pretendard','Segoe UI','Malgun Gothic',system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:28px 0 10px}
+  .toprow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .logo .box{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--cyan));display:inline-block}
+  nav a{color:var(--dim);text-decoration:none;margin-left:18px;font-size:14px}
+  nav a:hover{color:var(--ink)}
+  .langsel{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 0}
+  .langsel button{background:var(--panel2);color:var(--dim);border:1px solid var(--stroke);border-radius:20px;
+    padding:4px 14px;font-size:13px;cursor:pointer}
+  .langsel button.on{background:var(--orange);color:#0A1628;border-color:var(--orange);font-weight:700}
+  .hero{margin:26px 0}
+  .hero img{width:100%;border-radius:18px;border:1px solid var(--stroke2)}
+  h1{font-size:clamp(26px,4.5vw,40px);margin:26px 0 10px}
+  .sub{color:var(--dim);font-size:clamp(15px,2vw,18px);max-width:760px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 8px}
+  .btn{display:inline-block;padding:13px 26px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px}
+  .btn.p{background:var(--orange);color:#0A1628}
+  .btn.s{background:transparent;color:var(--ink);border:1px solid var(--stroke2)}
+  .btn:hover{filter:brightness(1.12)}
+  .plea{margin:22px 0;padding:18px 22px;border:1px solid var(--stroke2);border-left:4px solid var(--amber);
+    background:var(--panel);border-radius:12px;color:var(--ink);font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin:30px 0}
+  .card{background:var(--panel);border:1px solid var(--stroke);border-radius:14px;padding:20px}
+  .card h3{font-size:16px;margin-bottom:8px;color:var(--amber)}
+  .card p{color:var(--dim);font-size:14px}
+  .shots{margin:40px 0}
+  .shots h2,.grid+h2,h2{font-size:22px;margin:40px 0 6px}
+  .shots .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .shots figure{background:var(--panel);border:1px solid var(--stroke);border-radius:14px;overflow:hidden}
+  .shots img{width:100%;display:block}
+  .shots figcaption{padding:10px 14px;font-size:13px;color:var(--dim)}
+  @media(max-width:720px){.shots .row{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--stroke);text-align:left}
+  th{color:var(--amber);font-weight:600}
+  td.no{color:#777}
+  td.yes{color:var(--cyan)}
+  footer{margin:60px 0 40px;color:var(--dim);font-size:13px;border-top:1px solid var(--stroke);padding-top:22px}
+  footer a{color:var(--cyan);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="toprow">
+      <div class="logo"><span class="box"></span>IconNest</div>
+      <nav>
+        <a href="https://github.com/sovit79/iconnest">GitHub</a>
+        <a href="https://github.com/sovit79/iconnest/releases" data-i18n="nav_release">릴리스</a>
+        <a href="https://apps.microsoft.com/detail/9NXLTNRFBF19" data-i18n="nav_store">스토어</a>
+      </nav>
+    </div>
+    <div class="langsel" id="langsel">
+      <button data-lang="ko" class="on">한국어</button>
+      <button data-lang="en">English</button>
+      <button data-lang="ja">日本語</button>
+      <button data-lang="zh">简体中文</button>
+      <button data-lang="es">Español</button>
+    </div>
+  </header>
+
+  <div class="hero"><img src="images/banner.png" alt="IconNest banner"></div>
+
+  <h1 data-i18n="h1">흩어진 아이콘을, 모니터별 격자로.</h1>
+  <p class="sub" data-i18n="sub">IconNest는 Windows 바탕화면의 실제 ListView를 읽어 아이콘을 스캔하고, 게임·프로그램·문서·미디어·압축·폴더로 자동 분류한 뒤 모니터별로 깔끔하게 배치합니다. 파일은 이동하지 않고 아이콘 좌표만 움직이며, 되돌리기는 항상 가능합니다.</p>
+
+  <div class="cta">
+    <a class="btn p" href="https://github.com/sovit79/iconnest/releases" data-i18n="cta_free">무료 설치 (GitHub Releases)</a>
+    <a class="btn s" href="https://apps.microsoft.com/detail/9NXLTNRFBF19" data-i18n="cta_store">MS Store $0.99 구매</a>
+    <a class="btn s" href="https://github.com/sovit79/iconnest" data-i18n="cta_code">소스 보기</a>
+  </div>
+
+  <div class="plea" data-i18n="plea">💜 설치 파일은 무료입니다. 써 보고 만족하셨다면 Microsoft Store에서 $0.99 구매로 응원해 주세요 — 유료·무료 기능은 100% 동일하고, 구매는 개발과 업데이트의 원동력입니다.</div>
+
+  <div class="grid">
+    <div class="card"><h3 data-i18n="f1t">실제 읽기</h3><p data-i18n="f1b">파일 이름이 아니라 PE 버전정보, 설치 레지스트리, 바로가기 대상, 웹검색으로 아이콘의 "정체"를 판단합니다.</p></div>
+    <div class="card"><h3 data-i18n="f2t">게임 vs 런처</h3><p data-i18n="f2b">Steam 클라이언트는 프로그램, steam:// 타이틀은 게임. 오분류 없이 컬럼이 나뉩니다.</p></div>
+    <div class="card"><h3 data-i18n="f3t">멀티모니터</h3><p data-i18n="f3b">자동 유지, 한 화면 집결, 분류별 화면 배정 — 3개 모니터 전략을 GUI에서 지정합니다.</p></div>
+    <div class="card"><h3 data-i18n="f4t">근거 투명</h3><p data-i18n="f4b">모든 분류에 근거 컬럼(규칙/캐시/웹 + 승수)과 ⌕웹 배지를 표시합니다.</p></div>
+    <div class="card"><h3 data-i18n="f5t">33개 언어</h3><p data-i18n="f5b">OS 언어 자동 감지, 창에서 실시간 전환. ar/he RTL까지 번역 제공.</p></div>
+    <div class="card"><h3 data-i18n="f6t">항상 되돌리기</h3><p data-i18n="f6b">적용 전 전체 좌표 스냅샷. 파일 이동·삭제는 애초에 하지 않습니다.</p></div>
+  </div>
+
+  <div class="shots">
+    <h2 data-i18n="shotsh">스크린샷</h2>
+    <div class="row">
+      <figure><img src="images/shots/store_01_desktop.png" alt="classified desktop"><figcaption data-i18n="s1">분류된 바탕화면 — 게임/프로그램/문서 컬럼</figcaption></figure>
+      <figure><img src="images/shots/store_02_window.png" alt="main window"><figcaption data-i18n="s2">메인 창 — 분류 근거 컬럼 + ⌕웹 배지</figcaption></figure>
+      <figure><img src="images/shots/store_03_assign.png" alt="screen assignment"><figcaption data-i18n="s3">화면 분할 배정 다이얼로그</figcaption></figure>
+      <figure><img src="images/shots/store_05_languages.png" alt="33 languages"><figcaption data-i18n="s4">33개 언어 실시간 전환</figcaption></figure>
+    </div>
+  </div>
+
+  <h2 data-i18n="cmp">왜 기존 도구와 다른가</h2>
+  <table>
+    <tr><th data-i18n="c0">항목</th><th data-i18n="c1">정렬 도구</th><th>IconNest</th></tr>
+    <tr><td data-i18n="r1">아이콘 정체 판단</td><td class="no">✕ <span data-i18n="r1a">이름/확장자만</span></td><td class="yes">✓ PE + 레지스트리 + 대상 + 웹</td></tr>
+    <tr><td data-i18n="r2">게임 vs 런처</td><td class="no">✕</td><td class="yes">✓</td></tr>
+    <tr><td data-i18n="r3">멀티모니터</td><td class="no">✕ <span data-i18n="r3a">단순 격자</span></td><td class="yes">✓ <span data-i18n="r3b">분류별 화면 배정</span></td></tr>
+    <tr><td data-i18n="r4">근거 표시</td><td class="no">✕</td><td class="yes">✓</td></tr>
+    <tr><td data-i18n="r5">언어</td><td class="no">—</td><td class="yes">33</td></tr>
+  </table>
+
+  <footer>
+    <span data-i18n="foot">MIT 라이선스 (코드) · IconNest 이름과 Store 유료 목록은 별도 · 개인정보 처리방침: </span><a href="https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e">gist</a>
+    · <a href="https://gridtile.xyz/iconnest.html" data-i18n="foot2">소개 글</a>
+    · <a href="https://github.com/sovit79/iconnest">github.com/sovit79/iconnest</a>
+  </footer>
+</div>
+
+<script>
+const T = {
+ ko:{},
+ en:{nav_release:"Releases",nav_store:"Store",h1:"Scattered icons, into per-monitor grids.",
+  sub:"IconNest reads the live Windows desktop ListView, scans every icon, auto-classifies it into games, programs, documents, media, archives and folders, then arranges them cleanly per monitor. Files never move — only icon coordinates change, and undo is always available.",
+  cta_free:"Free install (GitHub Releases)",cta_store:"Buy $0.99 on MS Store",cta_code:"View source",
+  plea:"💜 The installer is free. If you like the app, consider a $0.99 purchase on the Microsoft Store — free and paid are 100% feature-identical; a purchase simply funds development and updates.",
+  f1t:"Real reading",f1b:"Not file names: PE version info, uninstall registry, shortcut targets and web search decide what an icon actually is.",
+  f2t:"Game vs launcher",f2b:"Steam client = program, steam:// title = game. Columns split without misfires.",
+  f3t:"Multi-monitor",f3b:"Auto-keep, gather to one screen, or per-category screen assignment — all in the GUI.",
+  f4t:"Transparent evidence",f4b:"Every classification shows its evidence column (rule/cache/web + score) and a ⌕web badge.",
+  f5t:"33 languages",f5b:"OS language auto-detect, live switching in-app, Arabic/Hebrew RTL translated.",
+  f6t:"Always undo",f6b:"Full coordinate snapshot before apply. Files are never moved or deleted in the first place.",
+  shotsh:"Screenshots",s1:"Classified desktop — game/program/document columns",s2:"Main window — evidence column + ⌕web badges",s3:"Per-monitor assignment dialog",s4:"Live switching across 33 languages",
+  cmp:"Why it beats plain sorters",c0:"Aspect",c1:"Sort tools",r1:"Knows what an icon is",r1a:"name/ext only",r2:"Game vs launcher",r3:"Multi-monitor",r3a:"flat grid",r3b:"per-category screens",r4:"Evidence",r5:"Languages",
+  foot:"MIT license (code) · the IconNest name and paid Store listing are separate · privacy policy: ",foot2:"intro article"},
+ ja:{nav_release:"リリース",nav_store:"ストア",h1:"散らばったアイコンを、モニター別のグリッドへ。",
+  sub:"IconNestはWindowsデスクトップの実際のListViewを読み取り、アイコンをスキャンしてゲーム・プログラム・ドキュメント・メディア・圧縮・フォルダに自動分類し、モニターごとに整列させます。ファイルは移動せず、座標だけが変わり、Undoは常に可能です。",
+  cta_free:"無料インストール (GitHub Releases)",cta_store:"MS Store $0.99で購入",cta_code:"ソースを見る",
+  plea:"💜 インストーラーは無料です。気に入ったらMicrosoft Storeでの$0.99購入で応援してください — 機能は無料・有料とも100%同一、購入は開発とアップデートの原資になります。",
+  f1t:"実データ読取",f1b:"ファイル名ではなく、PEバージョン情報・インストールレジストリ・リンク先・Web検索で「正体」を判定します。",
+  f2t:"ゲーム vs ランチャー",f2b:"Steamクライアントはプログラム、steam://はゲーム。誤分類なく列が分かれます。",
+  f3t:"マルチモニター",f3b:"自動維持・1画面集結・カテゴリ別画面割り当てをGUIで指定。",
+  f4t:"根拠の透明性",f4b:"すべての分類に根拠列（ルール/キャッシュ/Web + スコア）と⌕webバッジを表示。",
+  f5t:"33言語",f5b:"OS言語自動検出、アプリ内リアルタイム切替、ar/he RTL対応。",
+  f6t:"常にUndo",f6b:"適用前の全座標スナップショット。そもそもファイルの移動・削除はしません。",
+  shotsh:"スクリーンショット",s1:"分類済みデスクトップ — ゲーム/アプリ/文書列",s2:"メインウィンドウ — 根拠列 + ⌕webバッジ",s3:"モニター割り当てダイアログ",s4:"33言語のライブ切替",
+  cmp:"普通の整頓ツールとの違い",c0:"項目",c1:"整頓ツール",r1:"アイコンの正体判定",r1a:"名前・拡張子のみ",r2:"ゲーム vs ランチャー",r3:"マルチモニター",r3a:"単純グリッド",r3b:"カテゴリ別割り当て",r4:"根拠表示",r5:"言語",
+  foot:"MITライセンス（コード）· IconNestの名称とStore販売リストは別 · プライバシーポリシー：",foot2:"紹介記事"},
+ zh:{nav_release:"发布",nav_store:"商店",h1:"把散乱的图标，排成每显示器的网格。",
+  sub:"IconNest 直接读取 Windows 桌面的真实 ListView，扫描每个图标，自动分类为游戏·程序·文档·媒体·压缩包·文件夹，并按显示器整齐排列。文件不移动——只改坐标，随时可撤销。",
+  cta_free:"免费下载（GitHub Releases）",cta_store:"MS Store $0.99 购买",cta_code:"查看源码",
+  plea:"💜 安装包免费。如果你觉得好用，欢迎在 Microsoft Store 花 $0.99 购买以示支持——免费与付费功能 100% 相同，购买就是开发与更新的动力。",
+  f1t:"真实读取",f1b:"不看文件名：PE 版本信息、卸载注册表、快捷方式目标与网页搜索决定图标的真实身份。",
+  f2t:"游戏 vs 启动器",f2b:"Steam 客户端=程序，steam://=游戏，分列不误伤。",
+  f3t:"多显示器",f3b:"自动保持 / 集中一屏 / 按类别分配屏幕，GUI 直接设定。",
+  f4t:"依据透明",f4b:"每个分类都带依据列（规则/缓存/网页 + 得分）与 ⌕web 徽标。",
+  f5t:"33 种语言",f5b:"自动跟随系统语言，应用内实时切换，含 ar/he RTL。",
+  f6t:"随时撤销",f6b:"应用前全量坐标快照。根本不会移动或删除文件。",
+  shotsh:"截图",s1:"分类后的桌面 — 游戏/程序/文档分列",s2:"主窗口 — 依据列 + ⌕web 徽标",s3:"屏幕分配对话框",s4:"33 种语言实时切换",
+  cmp:"与普通整理工具的区别",c0:"项目",c1:"整理工具",r1:"判断图标是什么",r1a:"只看名字/后缀",r2:"游戏 vs 启动器",r3:"多显示器",r3a:"简单网格",r3b:"按类别分配屏幕",r4:"依据显示",r5:"语言",
+  foot:"MIT 许可（代码）· IconNest 名称与商店销售页独立 · 隐私政策：",foot2:"介绍文章"},
+ es:{nav_release:"Releases",nav_store:"Tienda",h1:"Iconos dispersos, en cuadrículas por monitor.",
+  sub:"IconNest lee el ListView real del escritorio de Windows, escanea cada icono, lo clasifica en juegos, programas, documentos, medios, comprimidos y carpetas, y los ordena por monitor. Los archivos no se mueven: solo cambian las coordenadas, y siempre hay deshacer.",
+  cta_free:"Instalación gratis (GitHub Releases)",cta_store:"Comprar $0.99 en MS Store",cta_code:"Ver código",
+  plea:"💜 El instalador es gratis. Si la app te gusta, considera comprarla por $0.99 en Microsoft Store: gratis y de pago son 100% idénticos; la compra financia el desarrollo.",
+  f1t:"Lectura real",f1b:"No nombres de archivo: versión PE, registro de instalación, destinos de accesos y búsqueda web deciden qué es cada icono.",
+  f2t:"Juego vs launcher",f2b:"Cliente Steam = programa, steam:// = juego. Columnas sin errores.",
+  f3t:"Multi-monitor",f3b:"Auto, juntar en una pantalla o asignar por categoría, todo desde la GUI.",
+  f4t:"Evidencia visible",f4b:"Cada clasificación muestra su evidencia (regla/caché/web + puntaje) e insignia ⌕web.",
+  f5t:"33 idiomas",f5b:"Detección del idioma del sistema, cambio en vivo, RTL árabe/hebreo traducido.",
+  f6t:"Deshacer siempre",f6b:"Snapshot completo de coordenadas antes de aplicar. Nunca se mueven ni borran archivos.",
+  shotsh:"Capturas",s1:"Escritorio clasificado — columnas juegos/programas/documentos",s2:"Ventana principal — evidencia + insignias ⌕web",s3:"Diálogo de asignación por monitor",s4:"Cambio en vivo entre 33 idiomas",
+  cmp:"Por qué supera a los ordenadores comunes",c0:"Aspecto",c1:"Ordenadores",r1:"Sabe qué es un icono",r1a:"solo nombre/ext",r2:"Juego vs launcher",r3:"Multi-monitor",r3a:"cuadrícula plana",r3b:"pantallas por categoría",r4:"Evidencia",r5:"Idiomas",
+  foot:"Licencia MIT (código) · el nombre IconNest y la ficha de pago en la Store son aparte · política de privacidad: ",foot2:"artículo de introducción"}
+};
+function setLang(l){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(l==='ko'){ el.textContent = KO_DEFAULT[k]; }
+    else if(T[l] && T[l][k]) el.textContent = T[l][k];
+  });
+  document.querySelectorAll('#langsel button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  document.documentElement.lang=l;
+}
+const KO_DEFAULT={nav_release:"릴리스",nav_store:"스토어",h1:"흩어진 아이콘을, 모니터별 격자로.",
+  sub:document.querySelector('[data-i18n=sub]')?.textContent||"",
+  cta_free:"무료 설치 (GitHub Releases)",cta_store:"MS Store $0.99 구매",cta_code:"소스 보기",
+  plea:"💜 설치 파일은 무료입니다. 써 보고 만족하셨다면 Microsoft Store에서 $0.99 구매로 응원해 주세요 — 유료·무료 기능은 100% 동일하고, 구매는 개발과 업데이트의 원동력입니다.",
+  f1t:"실제 읽기",f1b:"파일 이름이 아니라 PE 버전정보, 설치 레지스트리, 바로가기 대상, 웹검색으로 아이콘의 \"정체\"를 판단합니다.",
+  f2t:"게임 vs 런처",f2b:"Steam 클라이언트는 프로그램, steam:// 타이틀은 게임. 오분류 없이 컬럼이 나뉩니다.",
+  f3t:"멀티모니터",f3b:"자동 유지, 한 화면 집결, 분류별 화면 배정 — 3개 모니터 전략을 GUI에서 지정합니다.",
+  f4t:"근거 투명",f4b:"모든 분류에 근거 컬럼(규칙/캐시/웹 + 승수)과 ⌕웹 배지를 표시합니다.",
+  f5t:"33개 언어",f5b:"OS 언어 자동 감지, 창에서 실시간 전환. ar/he RTL까지 번역 제공.",
+  f6t:"항상 되돌리기",f6b:"적용 전 전체 좌표 스냅샷. 파일 이동·삭제는 애초에 하지 않습니다.",
+  shotsh:"스크린샷",s1:"분류된 바탕화면 — 게임/프로그램/문서 컬럼",s2:"메인 창 — 분류 근거 컬럼 + ⌕웹 배지",s3:"화면 분할 배정 다이얼로그",s4:"33개 언어 실시간 전환",
+  cmp:"왜 기존 도구와 다른가",c0:"항목",c1:"정렬 도구",r1:"아이콘 정체 판단",r1a:"이름/확장자만",r2:"게임 vs 런처",r3:"멀티모니터",r3a:"단순 격자",r3b:"분류별 화면 배정",r4:"근거 표시",r5:"언어",
+  foot:"MIT 라이선스 (코드) · IconNest 이름과 Store 유료 목록은 별도 · 개인정보 처리방침: ",foot2:"소개 글"};
+KO_DEFAULT.sub=document.querySelector('[data-i18n=sub]').textContent;
+document.getElementById('langsel').addEventListener('click',e=>{ if(e.target.dataset.lang) setLang(e.target.dataset.lang); });
+</script>
+</body>
+</html>

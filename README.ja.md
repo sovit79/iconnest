@@ -1,0 +1,58 @@
+<p align="center"><img src="docs/images/banner.png" alt="IconNest — 散らばったデスクトップアイコンを検索・分類エンジンでモニター別のグリッドに整理" width="100%"/></p>
+
+<h1 align="center">IconNest — デスクトップアイコン分類・整理アプリ</h1>
+
+<p align="center">
+  <a href="README.md">한국어</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
+  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
+  <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
+</p>
+
+IconNest は Windows デスクトップの**実際の ListView を読み取り**、すべてのアイコンをスキャンしてゲーム／プログラム／ドキュメント／メディア／圧縮／フォルダに自動分類し、モニターごとにきれいなクラスターへ配置する。ファイルは移動せず、アイコン座標だけ動く。Undo は常に可能。
+
+> **💜 応援は $0.99 で** — インストーラーはこのリポジトリの [Releases](https://github.com/sovit79/iconnest/releases) から**誰でも無料**でダウンロードできます。気に入っていただけたら [Microsoft Store での $0.99 購入](https://apps.microsoft.com/detail/9NXLTNRFBF19)で応援してもらえると嬉しいです。無料版・有料版の機能は 100% 同一で、購入は開発とアップデートの原資になります。
+
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(承認後公開)*
+- ホームページ: https://sovit79.github.io/iconnest/
+- プライバシーポリシー: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
+- リリース（無料インストーラー）: https://github.com/sovit79/iconnest/releases
+
+## スクリーンショット
+
+<p align="center"><img src="shots/hero.png" alt="IconNest ヒーロー" width="900"/></p>
+
+| 分類済みデスクトップ（ゲーム・アプリ・ドキュメント列） | メインウィンドウ（根拠列 + ⌕web バッジ） |
+|---|---|
+| <img src="shots/store_01_desktop.png" alt="整理されたデスクトップ" width="460"/> | <img src="shots/store_02_window.png" alt="メインウィンドウ" width="460"/> |
+| **モニター割り当てダイアログ** | **33言語のライブ切替** |
+| <img src="shots/store_03_assign.png" alt="画面割り当て" width="460"/> | <img src="shots/store_04_language.png" alt="言語選択" width="460"/> |
+
+## 普通の整頓ツールとの違い
+
+| | 整頓ツール | IconNest |
+|---|---|---|
+| アイコンの「正体」判定 | ✕（名前・拡張子のみ） | ✓ PEバージョン情報 + インストールレジストリ + リンク先 + Web検索 |
+| ゲーム vs ランチャー | ✕ | ✓（Steamクライアント=プログラム、steam://タイトル=ゲーム） |
+| マルチモニター戦略 | 単純グリッド | 自動維持 / 1画面に集結 / **カテゴリ別モニター割り当て** |
+| 根拠の透明性 | なし | 分類根拠列（ルール/キャッシュ/Web + スコア）、`⌕web` バッジ |
+| Undo | 限定 | フルスナップショット方式 |
+| 言語 | — | **33言語UI**、OS言語自動検出、ライブ切替 |
+
+```
+スキャン → 分類(キャッシュ) → [Web補強] → 画面/配置決定 → 適用 → (Undo)
+```
+
+## ストアとライセンス
+
+提出資産は [STORE.md](STORE.md)。コードは MIT ライセンス — 読む・フォークする・学ぶのは自由です。ただし **IconNest という名前と Microsoft Store の販売リストはコードとは別**です。リポジトリそのままの再販売は避け、デスクトップで役立ったなら Store で一度購入することが最高の応援です。
+
+関連: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

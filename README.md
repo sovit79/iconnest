@@ -1,28 +1,55 @@
-# IconNest — 바탕화면 아이콘 분류·정리 앱
+<p align="center"><img src="docs/images/banner.png" alt="IconNest — 흩어진 바탕화면 아이콘을 검색·분류 엔진이 모니터별 격자로 정리" width="100%"/></p>
+
+<h1 align="center">IconNest — 바탕화면 아이콘 분류·정리 앱</h1>
+
+<p align="center">
+  <a href="README.md">한국어</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
+  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
+  <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
+</p>
 
 Windows 바탕화면의 아이콘을 **실제 ListView를 읽어서** 스캔하고, 게임/프로그램/문서/미디어/압축/폴더로 자동 분류한 뒤, 모니터별로 깔끔하게 묶어 배치한다. 파일은 이동하지 않고 아이콘 좌표만 움직인다. 되돌리기는 항상 가능.
 
-MS Store 등록용 유료 앱 ($0.99). 이 저장소는 비공개다.
+> **💜 응원은 $0.99로** — 설치 파일은 이 저장소 [릴리스](https://github.com/sovit79/iconnest/releases)에서 **누구나 무료로** 내려받을 수 있다. 써 보고 만족했다면 [Microsoft Store에서 $0.99 구매](https://apps.microsoft.com/detail/9NXLTNRFBF19)로 응원해 줬으면 좋겠다. 유료·무료 기능이 100% 동일하고, 구매는 오직 개발과 업데이트의 원동력이 된다.
 
-- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 (승인 완료 후 활성)
-- 소개 페이지: https://gridtile.xyz/iconnest.html
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(승인 완료 후 활성)*
+- 홈페이지: https://sovit79.github.io/iconnest/ · 소개 글: https://gridtile.xyz/iconnest.html
 - 개인정보 처리방침: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (원문 `docs/PRIVACY_POLICY_KO.md`)
-- 릴리스(설치 파일): https://github.com/sovit79/iconnest/releases
+- 릴리스(설치 파일, 무료): https://github.com/sovit79/iconnest/releases
 
-```
-스캔 → 분류(캐시) → [웹검색 보강] → 화면/배열 결정 → 적용 → (되돌리기)
-```
+## 스크린샷
+
+<p align="center"><img src="shots/hero.png" alt="IconNest 히어로" width="900"/></p>
+
+| 분류된 바탕화면 (게임·프로그램·문서 컬럼) | 메인 창 (근거 컬럼 + ⌕웹 배지) |
+|---|---|
+| <img src="shots/store_01_desktop.png" alt="정리된 바탕화면" width="460"/> | <img src="shots/store_02_window.png" alt="메인 창" width="460"/> |
+| **화면 분할 배정 다이얼로그** | **33개 언어 실시간 전환** |
+| <img src="shots/store_03_assign.png" alt="화면 배정" width="460"/> | <img src="shots/store_04_language.png" alt="언어 선택" width="460"/> |
 
 ## 왜 기존 도구와 다른가
 
 | | 정렬 도구 | IconNest |
 |---|---|---|
-| 아이콘 "무엇인지" 판단 | ✕ (이름/종료자만) | ✓ PE 버전정보 + 설치 레지스트리 + 대상 경로 + 웹검색 |
+| 아이콘 "무엇인지" 판단 | ✕ (이름/확장자만) | ✓ PE 버전정보 + 설치 레지스트리 + 대상 경로 + 웹검색 |
 | 게임 vs 런처 구분 | ✕ | ✓ (Steam 클라이언트=프로그램, steam://게임=게임) |
 | 멀티모니터 전략 | 단순 격자 | 자동 유지 / 한 화면 집결 / **분류별 화면 배정** |
 | 근거 투명성 | 없음 | 분류 근거 컬럼 (규칙/캐시/웹 + 승수), `⌕웹` 배지 |
 | 되돌리기 | 제한적 | 전체 스냅샷 기반 |
 | 언어 | — | **33개 언어** UI, OS 언어 자동 감지, 실시간 전환 |
+
+```
+스캔 → 분류(캐시) → [웹검색 보강] → 화면/배열 결정 → 적용 → (되돌리기)
+```
 
 ## 구조
 
@@ -70,6 +97,8 @@ makeappx pack /d build\stage /p build\IconNest_1.2.0_x64.msix /o            # �
 | i18n | 33개 언어 드롭다운 렌더 | store_05 실물: ar/he/th/hi/zh 토푸 0 |
 | 설치 게이트 | `/VERYSILENT` → 실행 → 창 클래스 | Installed exe 실행 확인 |
 
-## 스토어
+## 스토어 & 라이선스
 
-등록 자산과 제출 절차는 [STORE.md](STORE.md). 결제/제출 클릭은 사람 몫.
+등록 자산과 제출 절차는 [STORE.md](STORE.md). 코드는 MIT 라이선스 — 자유롭게 읽고, 포크하고, 학습하라. 다만 **IconNest이라는 이름과 Microsoft Store 유료 목록은 코드와 별개다**: 저장소를 그대로 다시 팔지 말고, 쓰다가 마음에 들었다면 스토어에서 한 번 사 주세요.
+
+관련 프로젝트: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

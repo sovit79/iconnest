@@ -1,0 +1,56 @@
+<p align="center"><img src="docs/images/banner.png" alt="IconNest — un motor de búsqueda y clasificación que ordena los iconos del escritorio en cuadrículas por monitor" width="100%"/></p>
+
+<h1 align="center">IconNest — Clasificador y organizador de iconos de escritorio</h1>
+
+<p align="center">
+  <a href="README.md">한국어</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
+  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
+  <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
+</p>
+
+IconNest lee el **ListView real del escritorio** en Windows, escanea cada icono, lo clasifica automáticamente (juegos / programas / documentos / medios / comprimidos / carpetas) y los agrupa por monitor. Los archivos no se mueven — solo cambian las coordenadas del icono, y deshacer siempre está disponible.
+
+> **💜 Apóyame por $0.99** — el instalador es **gratis para todos** desde las [Releases](https://github.com/sovit79/iconnest/releases) de este repo. Si la app te gusta, considera comprarla por [$0.99 en Microsoft Store](https://apps.microsoft.com/detail/9NXLTNRFBF19). Versión gratis y de pago son 100% idénticas en funciones; la compra financia desarrollo y actualizaciones.
+
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(activo tras aprobación)*
+- Página web: https://sovit79.github.io/iconnest/
+- Política de privacidad: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
+- Releases (instalador gratis): https://github.com/sovit79/iconnest/releases
+
+## Capturas
+
+<p align="center"><img src="shots/hero.png" alt="IconNest hero" width="900"/></p>
+
+| Escritorio clasificado (columnas juegos/programas/documentos) | Ventana principal (columna de evidencia + insignias ⌕web) |
+|---|---|
+| <img src="shots/store_01_desktop.png" alt="Escritorio ordenado" width="460"/> | <img src="shots/store_02_window.png" alt="Ventana principal" width="460"/> |
+| **Diálogo de asignación por monitor** | **Cambio en vivo entre 33 idiomas** |
+| <img src="shots/store_03_assign.png" alt="Asignación de pantalla" width="460"/> | <img src="shots/store_04_language.png" alt="Selector de idioma" width="460"/> |
+
+| | Ordenadores comunes | IconNest |
+|---|---|---|
+| Sabe *qué* es un icono | ✕ (solo nombre/extensión) | ✓ info de versión PE + registro de instalación + destino de accesos + búsqueda web |
+| Juego vs launcher | ✕ | ✓ (cliente Steam = programa, steam:// = juego) |
+| Estrategia multi-monitor | cuadrícula plana | auto / juntar en una pantalla / **asignación por categoría** |
+| Transparencia | ninguna | columna de evidencia (regla/caché/web + puntaje), insignia `⌕web` |
+| Deshacer | limitado | snapshot completo |
+| Idiomas | — | **33 idiomas**, detección automática del sistema, cambio en vivo |
+
+```
+escanear → clasificar (caché) → [refuerzo web] → decisión de pantalla/layout → aplicar → (deshacer)
+```
+
+## Tienda y licencia
+
+Activos de publicación: [STORE.md](STORE.md). El código es MIT — leer, forkear y aprender libremente. Pero **el nombre IconNest y la ficha de pago en Microsoft Store son independientes del código**: no revendas este repo tal cual; si la app te resultó útil, comprarla una vez en la Store es el mejor agradecimiento.
+
+Relacionados: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

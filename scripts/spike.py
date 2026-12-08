@@ -1,5 +1,5 @@
-import sys, time
-sys.path.insert(0, r"C:\Users\sovit\iconnest")
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from iconnest.desk import DesktopIcons, enable_dpi_awareness
 import ctypes
 
