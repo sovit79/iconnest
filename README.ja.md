@@ -26,6 +26,14 @@ IconNest は Windows デスクトップの**実際の ListView を読み取り**
 - プライバシーポリシー: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - リリース（無料インストーラー）: https://github.com/sovit79/iconnest/releases
 
+## ☕ サポート (Solana)
+
+```
+7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm
+```
+
+この1アドレスでSOL・USDC・USDT（SPLネットワーク）を受け取ります。**SPL以外のネットワークで送金すると回収不能**です。このアドレスと異なるアドレスを案内する者はすべて詐欺です。最高の応援はStoreでの購入、その次が暗号資産です。
+
 ## スクリーンショット
 
 <p align="center"><img src="shots/hero.png" alt="IconNest ヒーロー" width="900"/></p>

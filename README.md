@@ -26,6 +26,14 @@ Windows 바탕화면의 아이콘을 **실제 ListView를 읽어서** 스캔하�
 - 개인정보 처리방침: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (원문 `docs/PRIVACY_POLICY_KO.md`)
 - 릴리스(설치 파일, 무료): https://github.com/sovit79/iconnest/releases
 
+## ☕ 후원 (Solana)
+
+```
+7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm
+```
+
+SOL·USDC·USDT 모두 이 주소 하나로 받는다 (SPL 네트워크). **SPL 외 네트워크로 보내면 회수 불가**이며, 이 주소와 다른 주소를 요구하는 사람은 전부 사기다. 스토어 구매가 가장 좋은 후원, 코인은 그 다음이다.
+
 ## 스크린샷
 
 <p align="center"><img src="shots/hero.png" alt="IconNest 히어로" width="900"/></p>

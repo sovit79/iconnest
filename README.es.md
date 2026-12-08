@@ -26,6 +26,14 @@ IconNest lee el **ListView real del escritorio** en Windows, escanea cada icono,
 - Política de privacidad: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - Releases (instalador gratis): https://github.com/sovit79/iconnest/releases
 
+## ☕ Patrocina (Solana)
+
+```
+7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm
+```
+
+Una sola dirección recibe SOL, USDC y USDT (red SPL). Enviar por **cualquier red no SPL es irrecuperable**, y quien cite otra dirección es un estafador. La mejor sigue siendo la compra en la Store; la cripto, en segundo lugar.
+
 ## Capturas
 
 <p align="center"><img src="shots/hero.png" alt="IconNest hero" width="900"/></p>

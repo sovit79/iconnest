@@ -26,6 +26,14 @@ IconNest reads the **live desktop ListView** on Windows, scans every icon, auto-
 - Privacy policy: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (`docs/PRIVACY_POLICY_KO.md`)
 - Releases (free installer): https://github.com/sovit79/iconnest/releases
 
+## ☕ Sponsor (Solana)
+
+```
+7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm
+```
+
+One address receives SOL, USDC and USDT (SPL network). Sending on any **non-SPL network is unrecoverable**, and anyone quoting a different address is a scammer. A Store purchase remains the best support; crypto comes second.
+
 ## Screenshots
 
 <p align="center"><img src="shots/hero.png" alt="IconNest hero" width="900"/></p>

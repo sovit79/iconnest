@@ -26,6 +26,14 @@ IconNest 直接读取 Windows 桌面的**真实 ListView**，扫描每个图标�
 - 隐私政策: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - 发布页（免费安装包）: https://github.com/sovit79/iconnest/releases
 
+## ☕ 赞助（Solana）
+
+```
+7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm
+```
+
+这一个地址同时接收 SOL、USDC、USDT（SPL 网络）。**通过非 SPL 网络转账无法追回**；给出不同地址的人都是骗子。最好的支持仍是在商店购买，其次是加密货币。
+
 ## 截图
 
 <p align="center"><img src="shots/hero.png" alt="IconNest 主视觉" width="900"/></p>
