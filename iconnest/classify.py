@@ -47,11 +47,12 @@ _GAME_PATH_TOKENS = {"\\steam\\steamapps", "\\steamlibrary", "\\battle.net\\apps
 _GAME_NAME_TOKENS = {
     "steam", "minecraft", "roblox", "fortnite", "league of legends", "valorant",
     "diablo", "world of warcraft", "starcraft", "오버워치", "배틀그라운드",
-    "검은사막", "아이온", "-path of exile", "path of exile", "vampire survivors",
+    "검은사막", "아이온", "path of exile", "vampire survivors",
     "factorio", "ghost recon", "assassin", "witcher", "elden ring", "dark souls",
-    "baldur", "cyberpunk", "gta", "red dead", "call of duty", "apex",
-    "원신", "붕괴", "명조", "나이트", "크로노", "로스트아크", "서든어택", "발로란트",
-    "카트라이더", "메이플", "던전앤파이터", "히트", "블레이드", "테라",
+    "baldur", "cyberpunk", "gta", "red dead", "call of duty", "apex legends",
+    "원신", "붕괴", "명조", "포트나이트", "나이트 크로우", "크로노 오디세이",
+    "로스트아크", "서든어택", "발로란트", "카트라이더", "메이플스토리",
+    "던전앤파이터", "블레이드 앤 소울",
 }
 # things that are NOT games even if they match a loose token
 _NOT_GAME = {"steam community", "crack", "keygen", "patch notes", "directx",
@@ -115,18 +116,26 @@ def rule_classify(name: str, path: Path | None, target: str, is_dir: bool,
     if target:
         if _is_game(name, target, info, reg):
             return "game", "rule:target"
-        if target.lower().startswith("http") or path and path.suffix.lower() in (".url", ".website"):
+        tg_low = target.lower()
+        if tg_low.startswith(("http://", "https://")) or (
+            path and path.suffix.lower() in (".url", ".website")
+        ):
             return "web", "rule:url"
+        tgt_ext_cat = category_of_ext(Path(target).suffix)
+        if tgt_ext_cat and tgt_ext_cat != "program":
+            return tgt_ext_cat, "rule:target-ext"
         return "program", "rule:target"
     ext_cat = category_of_ext(path.suffix) if path else None
+    # Non-executable file extensions (documents, media, archives, web) win over
+    # loose game-name heuristics (e.g. "원신 공략.pdf", "배틀그라운드.mp4").
+    if ext_cat and ext_cat != "program":
+        return ext_cat, "rule:ext"
     if _is_game(name, "", info, reg):
         return "game", "rule:name"
     if path and path.suffix.lower() == ".exe":
         return "program", "rule:exe"
     if ext_cat == "program":
         return "program", "rule:ext"
-    if ext_cat:
-        return ext_cat, "rule:ext"
     if _DOC_NAME_RE.search(name):
         return "document", "rule:name"
     if name.lower().endswith((".rdp", ".ini", ".cfg", ".json")):
@@ -135,23 +144,39 @@ def rule_classify(name: str, path: Path | None, target: str, is_dir: bool,
 
 
 # ── cache ──────────────────────────────────────────────────────────────────
+CACHE_VERSION = 2
+
+
 def load_cache(cache_path: Path) -> dict:
     if cache_path and cache_path.exists():
         try:
-            return json.loads(cache_path.read_text("utf-8"))
+            data = json.loads(cache_path.read_text("utf-8"))
+            if not isinstance(data, dict):
+                return {}
+            meta = data.get("_meta")
+            if isinstance(meta, dict) and meta.get("version") == CACHE_VERSION:
+                return data
+            # Schema/rule version upgraded: preserve manual user overrides only
+            kept = {
+                k: v for k, v in data.items()
+                if k != "_meta" and isinstance(v, dict) and v.get("src") == "manual"
+            }
+            kept["_meta"] = {"version": CACHE_VERSION}
+            return kept
         except Exception:
             pass
-    return {}
+    return {"_meta": {"version": CACHE_VERSION}}
 
 
 def save_cache(cache_path: Path, cache: dict) -> None:
     if cache_path:
+        cache["_meta"] = {"version": CACHE_VERSION}
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=1), "utf-8")
 
 
 # ── optional web search (DuckDuckGo HTML, no key) ──────────────────────────
-_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) IconNest/1.0"
+_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) IconNest/1.2"
 
 
 def web_classify(name: str, timeout: float = 6.0) -> tuple[str | None, str]:
@@ -160,7 +185,8 @@ def web_classify(name: str, timeout: float = 6.0) -> tuple[str | None, str]:
     url = f"https://html.duckduckgo.com/html/?q={q}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": _UA})
-        html = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "ignore").lower()
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            html = resp.read().decode("utf-8", "ignore").lower()
     except Exception:
         return None, "search-failed"
     game_hits = sum(html.count(t) for t in ("store.steampowered", "epicgames", "gaming",

@@ -45,7 +45,7 @@ STR = {
     "vi": dict(zip(KEYS, ["IconNest — Sắp xếp biểu tượng màn hình", "Quét và phân loại", "Quét + tìm kiếm web", "Áp dụng bố cục", "Hoàn tác", "Bố cục:", "Theo nhóm", "Lưới", "Neo phải", "Tìm web", "Gom loại giống", "Cột:", "Ô:", "Màn hình:", "Ngôn ngữ:", "Tự động (giữ theo màn)", "Tất cả trên màn {n}", "Phân màn theo nhóm…", "Nhóm", "Căn cứ", "Tên", "Đích", "Sẵn sàng", "Đang quét…", "Đang quét kèm tìm web…", "Đang sắp xếp…", "Hãy quét trước", "đã sắp {n} biểu tượng — có thể hoàn tác", "đã khôi phục {n} vị trí", "Không có ảnh trước đó để hoàn tác", "Bật khởi động cùng Win", "Tắt khởi động cùng Win", "Lỗi khởi động cùng Win: {e}", "Lỗi khởi chạy khay hệ thống", "{n} biểu tượng — {detail}", " · phân loại qua web {n} ({detail})", " ⌕web", "quy tắc:{x}", "bộ nhớ đệm", "nhớ đệm·web:{x}", "web:{x}", "Đặt các nhóm lên màn hình", "Tự động giữ mỗi biểu tượng ở màn hình hiện tại.", "Tự động", "Áp dụng", "Đặt lại", "Đóng", "IconNest — trình sắp xếp biểu tượng", "IconNest — bố cục trước: {mode}", "Thu về khay · Thoát", "Quét và phân loại (kèm web)", "Sắp theo nhóm", "Xếp lưới", "Neo phải", "Hoàn tác", "Mở cửa sổ IconNest", "Chạy khi khởi động", "Thoát"])),
     "id": dict(zip(KEYS, ["IconNest — Penata Ikon Desktop", "Pindai dan klasifikasikan", "Pindai + pencarian web", "Terapkan tata letak", "Urungkan", "Tata letak:", "Per kategori", "Kisi", "Dok kanan", "Pencarian web", "Kelompokkan sejenis", "Kolom:", "Sel:", "Layar:", "Bahasa:", "Otomatis (pertahankan per layar)", "Semua ke layar {n}", "Kategori per layar…", "Kategori", "Dasar", "Nama", "Target", "Siap", "Memindai…", "Memindai dengan pencarian web…", "Menata…", "Pindai dulu", "{n} ikon ditata — Urungkan tersedia", "{n} posisi dipulihkan", "Tidak ada snapshot untuk diurungkan", "Mulai otomatis aktif", "Mulai otomatis nonaktif", "Gagal mulai otomatis: {e}", "Gagal memulai baki sistem", "{n} ikon — {detail}", " · diklasifikasi via web {n} ({detail})", " ⌕web", "aturan:{x}", "tembolok", "tembolok·web:{x}", "web:{x}", "Letakkan kategori pada layar", "Otomatis menahan tiap ikon di layarnya sekarang.", "Otomatis", "Terapkan", "Setel ulang", "Tutup", "IconNest — penata ikon", "IconNest — tata letak terakhir: {mode}", "Perkecil ke baki · Keluar", "Pindai & klasifikasikan (dgn web)", "Tata per kategori", "Kisi", "Dok kanan", "Urungkan", "Buka jendela IconNest", "Jalankan saat startup", "Keluar"])),
     "hi": dict(zip(KEYS, ["IconNest — डेस्कटॉप आइकन ऑर्गनाइज़र", "स्कैन और वर्गीकरण", "स्कैन + वेब खोज", "लेआउट लागू करें", "पूर्ववत करें", "लेआउट:", "श्रेणी अनुसार", "ग्रिड", "दायाँ डॉक", "वेब खोज", "समानों को समूह बनाएँ", "स्तंभ:", "सेल:", "स्क्रीन:", "भाषा:", "स्वतः (अपनी स्क्रीन पर रहे)", "सब स्क्रीन {n} पर", "श्रेणियाँ प्रति स्क्रीन…", "श्रेणी", "आधार", "नाम", "लक्ष्य", "तैयार", "स्कैन हो रहा है…", "वेब खोज सहित स्कैन…", "व्यवस्थित हो रहा…", "पहले स्कैन करें", "{n} आइकन व्यवस्थित — पूर्ववत उपलब्ध", "{n} स्थिति पुनर्स्थापित", "पूर्ववत हेतु कोई स्नैपशॉट नहीं", "ऑटोस्टार्ट चालू", "ऑटोस्टार्ट बंद", "ऑटोस्टार्ट विफल: {e}", "ट्रे शुरू नहीं हो सका", "{n} आइकन — {detail}", " · वेब से वर्गीकृत {n} ({detail})", " ⌕वेब", "नियम:{x}", "कैश", "कैश·वेब:{x}", "वेब:{x}", "श्रेणियाँ किसी स्क्रीन पर रखें", "स्वतः हर आइकन को उसकी वर्तमान स्क्रीन पर रखता है।", "स्वतः", "लागू करें", "रीसेट करें", "बंद करें", "IconNest — आइकन ऑर्गनाइज़र", "IconNest — अंतिम लेआउट: {mode}", "ट्रे में घटाएँ · बाहर निकलें", "स्कैन + वर्गीकरण (वेब सहित)", "श्रेणी अनुसार व्यवस्थित करें", "ग्रिड", "दायाँ डॉक", "पूर्ववत करें", "IconNest विंडो खोलें", "लॉगिन पर चलाएँ", "बाहर निकलें"])),
-    "ms": dict(zip(KEYS, ["IconNest — Penyusun Ikon Desktop", "Imbas dan klasifikasi", "Imbas + carian web", "Guna susun atur", "Buat asal", "Susun atur:", "Mengikut kategori", "Grid", "Dok kanan", "Carian web", "Kumpulkan sejenis", "Lajur:", "Sel:", "Skrin:", "Bahasa:", "Auto (kekal ikut skrin)", "Semua pada skrin {n}", "Kategori ikut skrin…", "Kategori", "Asas", "Nama", "Sasaran", "Sedia", "Mengimbas…", "Mengimbas dengan carian web…", "Menyusun…", "Imbas dahulu", "{n} ikon disusun — Buat asal tersedia", "{n} kedudukan dipulihkan", "Tiada tangkapan untuk dibuat asal", "Autostart hidup", "Autostart mati", "Autostart gagal: {e}", "Gagal memulakan tray", "{n} ikon — {detail}", " · diklasifikasi web {n} ({detail})", " ⌕web", "aturan:{x}", "cache", "cache·web:{x}", "web:{x}", "Letak kategori pada skrin", "Auto mengekalkan setiap ikon pada skrin semasanya.", "Auto", "Guna", "Set semula", "Tutup", "IconNest — penyusun ikon", "IconNest — susun atur terakhir: {mode}", "Minimum ke tray · Keluar", "Imbas dan klasifikasi ( dgn web)", "Susun ikut kategori", "Grid", "Dok kanan", "Buat asal", "Buka tetingkap IconNest", "Jalankan semasa log masuk", "Keluar"])),
+    "ms": dict(zip(KEYS, ["IconNest — Penyusun Ikon Desktop", "Imbas dan klasifikasi", "Imbas + carian web", "Guna susun atur", "Buat asal", "Susun atur:", "Mengikut kategori", "Grid", "Dok kanan", "Carian web", "Kumpulkan sejenis", "Lajur:", "Sel:", "Skrin:", "Bahasa:", "Auto (kekal ikut skrin)", "Semua pada skrin {n}", "Kategori ikut skrin…", "Kategori", "Asas", "Nama", "Sasaran", "Sedia", "Mengimbas…", "Mengimbas dengan carian web…", "Menyusun…", "Imbas dahulu", "{n} ikon disusun — Buat asal tersedia", "{n} kedudukan dipulihkan", "Tiada tangkapan untuk dibuat asal", "Autostart hidup", "Autostart mati", "Autostart gagal: {e}", "Gagal memulakan tray", "{n} ikon — {detail}", " · diklasifikasi web {n} ({detail})", " ⌕web", "aturan:{x}", "cache", "cache·web:{x}", "web:{x}", "Letak kategori pada skrin", "Auto mengekalkan setiap ikon pada skrin semasanya.", "Auto", "Guna", "Set semula", "Tutup", "IconNest — penyusun ikon", "IconNest — susun atur terakhir: {mode}", "Minimum ke tray · Keluar", "Imbas dan klasifikasi (dgn web)", "Susun ikut kategori", "Grid", "Dok kanan", "Buat asal", "Buka tetingkap IconNest", "Jalankan semasa log masuk", "Keluar"])),
 }
 
 CATS = {
@@ -128,10 +128,11 @@ ORDER = ["en", "ko", "ja", "zh-CN", "zh-TW", "es", "fr", "de", "it", "pt", "ru",
 # RTL languages (text renders right-to-left; layout is still LTR in tkinter)
 RTL = {"ar", "he"}
 
-# Windows primary-langid -> our code (sublang fixes zh/pt below)
-_PRIMARY = {"1": "ar", "2": "bg", "4": "zh-CN", "5": "cs", "6": "da", "7": "de", "8": "el", "9": "en", "10": "es", "11": "fi", "12": "fr", "13": "he", "16": "it", "17": "ja", "18": "ko", "19": "nl", "20": "no", "21": "pl", "22": "pt", "24": "ro", "25": "ru", "26": "hr", "27": "sk", "29": "sv", "30": "th", "31": "tr", "33": "id", "34": "uk", "42": "vi", "57": "hi", "62": "ms"}
-_SUB = {"zh": {"0x01": "zh-TW", "0x02": "zh-CN", "0x03": "zh-TW", "0x14": "zh-CN", "0x04": "zh-TW"},
-        "zh-CN": {"0x01": "zh-TW", "0x03": "zh-TW"}}
+# Windows primary-langid -> our code (sublang fixes zh below)
+_PRIMARY = {"1": "ar", "2": "bg", "4": "zh-CN", "5": "cs", "6": "da", "7": "de", "8": "el", "9": "en", "10": "es", "11": "fi", "12": "fr", "13": "he", "14": "hu", "16": "it", "17": "ja", "18": "ko", "19": "nl", "20": "no", "21": "pl", "22": "pt", "24": "ro", "25": "ru", "26": "hr", "27": "sk", "29": "sv", "30": "th", "31": "tr", "33": "id", "34": "uk", "42": "vi", "57": "hi", "62": "ms"}
+
+# SUBLANG_CHINESE_TRADITIONAL(1), SIMPLIFIED(2), HONGKONG(3), SINGAPORE(4), MACAU(5)
+_ZH_SUB = {1: "zh-TW", 2: "zh-CN", 3: "zh-TW", 4: "zh-CN", 5: "zh-TW"}
 
 for _l in STR:
     STR[_l]["mode_word"] = MODE_WORD[_l]
@@ -139,17 +140,22 @@ for _l in STR:
 LANG = "en"
 
 
+def lang_from_lcid(lid: int) -> str:
+    """Map a Windows LANGID to a supported language code, else 'en'."""
+    prim, sub = lid & 0x3FF, (lid >> 10) & 0x3F
+    code = _PRIMARY.get(str(prim))
+    if not code:
+        return "en"
+    if code == "zh-CN" or prim == 4:
+        code = _ZH_SUB.get(sub, "zh-CN")
+    return code if code in STR else "en"
+
+
 def detect_lang() -> str:
     """Map the Windows UI language LANGID to a supported code, else 'en'."""
     try:
         lid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-        prim, sub = lid & 0x3FF, (lid >> 10) & 0x3F
-        code = _PRIMARY.get(str(prim))
-        if not code:
-            return "en"
-        if code == "zh-CN" or prim == 4:
-            code = {1: "zh-TW", 2: "zh-CN", 3: "zh-TW", 20: "zh-CN", 4: "zh-TW"}.get(sub, "zh-CN")
-        return code if code in STR else "en"
+        return lang_from_lcid(lid)
     except Exception:
         return "en"
 
@@ -158,9 +164,10 @@ def set_lang(lang: str | None):
     global LANG
     if lang and lang in STR:
         LANG = lang
-    elif lang and lang.split("-")[0] in {c.split("-")[0] for c in STR}:
-        cand = {c.split("-")[0]: c for c in STR}[lang.split("-")[0]]
-        LANG = cand
+    elif lang:
+        base = lang.split("-")[0]
+        match = next((c for c in ORDER if c.split("-")[0] == base), None)
+        LANG = match if match else detect_lang()
     else:
         LANG = detect_lang()
     return LANG

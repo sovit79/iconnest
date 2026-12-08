@@ -15,6 +15,14 @@ from pathlib import Path
 from ctypes import byref, wintypes
 
 user32 = ctypes.windll.user32
+user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+user32.GetMonitorInfoW.restype = wintypes.BOOL
+user32.EnumDisplayMonitors.argtypes = [
+    ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p
+]
+user32.EnumDisplayMonitors.restype = wintypes.BOOL
+
+MONITORINFOF_PRIMARY = 0x00000001
 
 ORDER = ["game", "program", "web", "document", "media", "archive", "folder",
          "personal", "other"]
@@ -40,9 +48,15 @@ def sort_same_kind(items: list[dict]) -> list[dict]:
     return sorted(items, key=_kind_key)
 
 
+def _sort_monitors(raw: list[tuple[bool, int, int, int, int]]) -> list[tuple[int, int, int, int]]:
+    """Sort (is_primary, l, t, r, b) so primary monitor is always index 0."""
+    raw.sort(key=lambda m: (not m[0], m[1], m[2]))
+    return [(l, t, r, b) for _, l, t, r, b in raw]
+
+
 def monitors() -> list[tuple[int, int, int, int]]:
     """(left, top, right, bottom) work areas, primary first."""
-    out: list[tuple] = []
+    out: list[tuple[bool, int, int, int, int]] = []
 
     class MONITORINFOEXW(ctypes.Structure):
         _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
@@ -55,14 +69,14 @@ def monitors() -> list[tuple[int, int, int, int]]:
     def _cb_work(monitor, _hdc, rect, _data):
         mi = MONITORINFOEXW()
         mi.cbSize = ctypes.sizeof(mi)
-        user32.GetMonitorInfoW(monitor, byref(mi))
-        w = mi.rcWork
-        out.append((w.left, w.top, w.right, w.bottom))
+        if user32.GetMonitorInfoW(monitor, byref(mi)):
+            w = mi.rcWork
+            is_primary = bool(mi.dwFlags & MONITORINFOF_PRIMARY)
+            out.append((is_primary, w.left, w.top, w.right, w.bottom))
         return True
 
-    user32.EnumDisplayMonitors(None, None, _cb_work, None)
-    out.sort(key=lambda r: (r[0] > 0, r[0]))  # primary (negative/leftmost origin logic kept simple)
-    return out
+    user32.EnumDisplayMonitors(None, None, ctypes.cast(_cb_work, ctypes.c_void_p), None)
+    return _sort_monitors(out)
 
 
 def monitor_of(x: int, y: int, mons: list[tuple]) -> int:
@@ -105,15 +119,21 @@ def layout_grid(items: list[dict], work: tuple, cols: int, cell: tuple,
                 margin: int = 14, cluster: bool = False) -> None:
     l, t, r, b = work
     x0, y0 = l + margin, t + margin
-    cols = max(1, cols)
+    max_cols = max(1, (r - l - 2 * margin) // cell[0])
+    cols = max(1, min(cols, max_cols))
     rows = max(1, (b - t - 2 * margin) // cell[1])
+    page_cap = cols * rows
     seq = sort_same_kind(items) if cluster else items
     for n, it in enumerate(seq):
-        # fill columns first so category runs read vertically? no — row-major
-        i = n
-        c, rw = i % cols, i // cols
-        it["tx"], it["ty"] = x0 + c * cell[0], y0 + rw * cell[1]
-    _ = rows
+        page, rem = divmod(n, page_cap)
+        c, rw = rem % cols, rem // cols
+        col_abs = page * cols + c
+        # Keep inside horizontal monitor bounds if overflow exceeds screen width
+        if col_abs >= max_cols:
+            col_abs = n % max_cols
+            rw = min(rows - 1, n // max_cols)
+        it["tx"] = x0 + col_abs * cell[0]
+        it["ty"] = y0 + rw * cell[1]
 
 
 def layout_groups(items: list[dict], work: tuple, cell: tuple,
@@ -122,6 +142,7 @@ def layout_groups(items: list[dict], work: tuple, cell: tuple,
     """Each category gets a vertical zone; zones flow left->right, wrapping
     rows whose height is the tallest zone placed in it."""
     l, t, r, b = work
+    max_w_cols = max(1, (r - l - 2 * margin) // cell[0])
     zones: dict[str, list[dict]] = {}
     for it in items:
         zones.setdefault(it["cat"], []).append(it)
@@ -137,50 +158,71 @@ def layout_groups(items: list[dict], work: tuple, cell: tuple,
         max_rows = max(1, avail_h // cell[1])
         if rows > max_rows:
             cols = -(-n // max_rows)
-            rows = -(-n // cols)
-        return cols, min(rows, max_rows)
+        cols = max(1, min(cols, max_w_cols))
+        rows = -(-n // cols)
+        return cols, rows
 
     for cat in ORDER + [c for c in zones if c not in ORDER]:
         group = zones.get(cat)
         if not group:
             continue
-        cols, _ = fit(len(group), b - margin - y)
+        cols, _ = fit(len(group), max(cell[1], b - margin - y))
         zw = cols * cell[0]
         if x + zw > r - margin and x > l + margin:
             x = l + margin
             y += row_h * cell[1] + zone_gap
             row_h = 0
-            cols, _ = fit(len(group), b - margin - y)
+            cols, _ = fit(len(group), max(cell[1], b - margin - y))
             zw = cols * cell[0]
-        cols, _ = fit(len(group), b - margin - y)
+        max_y = max(t + margin, b - margin - cell[1])
         for n, it in enumerate(group):
             c, rw = n % cols, n // cols
-            it["tx"], it["ty"] = x + c * cell[0], y + rw * cell[1]
+            px = min(r - margin - cell[0], x + c * cell[0])
+            py = min(max_y, y + rw * cell[1])
+            it["tx"], it["ty"] = max(l + margin, px), max(t + margin, py)
         row_h = max(row_h, -(-len(group) // cols))
         x += zw + zone_gap
 
 
-def layout_columns(items: list[dict], work: tuple, cell: tuple, n_cols: int = 3,
+def layout_columns(items: list[dict], work: tuple, cell: tuple, n_cols: int = 0,
                    margin: int = 14, cluster: bool = False) -> None:
     """Dock style: pinned to the RIGHT edge, top-down per column."""
     l, t, r, b = work
     rows = max(1, (b - t - 2 * margin) // cell[1])
+    max_cols = max(1, (r - l - 2 * margin) // cell[0])
+    if n_cols > 0:
+        max_cols = min(max_cols, n_cols)
     seq = sort_same_kind(items) if cluster else items
     for n, it in enumerate(seq):
-        c = n // rows          # fill rightmost column first
+        c = min(max_cols - 1, n // rows)   # fill rightmost column first
         rw = n % rows
-        x = r - margin - cell[0] * (c + 1)
+        x = max(l + margin, r - margin - cell[0] * (c + 1))
         it["tx"], it["ty"] = x, t + margin + rw * cell[1]
 
 
-def snapshot(items: list[dict], path: Path | str) -> None:
+def snapshot(items: list[dict], path: Path | str, meta: dict | None = None) -> None:
     data = [{"name": it["name"], "x": it["x"], "y": it["y"]} for it in items]
-    Path(path).write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+    payload = {"version": 2, "meta": meta or {}, "items": data}
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(payload, ensure_ascii=False), "utf-8")
+
+
+def _load_snapshot(path: Path | str) -> tuple[list[dict], dict]:
+    raw = json.loads(Path(path).read_text("utf-8"))
+    if isinstance(raw, list):
+        return raw, {}
+    return list(raw.get("items") or []), dict(raw.get("meta") or {})
+
+
+def snapshot_meta(path: Path | str) -> dict:
+    _, meta = _load_snapshot(path)
+    return meta
 
 
 def restore(path: Path | str, items_by_name: dict[str, list[dict]]) -> list[tuple[int, int, int]]:
     """Return (listview_index, x, y) to restore; matches by name order."""
-    data = json.loads(Path(path).read_text("utf-8"))
+    data, _ = _load_snapshot(path)
     out = []
     seen: dict[str, int] = {}
     for rec in data:

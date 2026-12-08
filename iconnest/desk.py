@@ -19,14 +19,11 @@ kernel32 = ctypes.windll.kernel32
 # ── messages ──────────────────────────────────────────────────────────────
 LVM_FIRST = 0x1000
 LVM_GETITEMCOUNT = LVM_FIRST + 4
-LVM_SETITEMPOSITION = LVM_FIRST + 1
 LVM_GETITEMPOSITION = LVM_FIRST + 16
 LVM_SETITEMPOSITION32 = LVM_FIRST + 49
-LVM_GETITEMTEXTW = LVM_FIRST + 115
+LVM_GETITEMSPACING = LVM_FIRST + 51
 LVM_SETICONSPACING = LVM_FIRST + 53
-
-WM_GETTEXT = 0x000D
-WM_GETTEXTLENGTH = 0x000E
+LVM_GETITEMTEXTW = LVM_FIRST + 115
 
 LVS_AUTOARRANGE = 0x0100
 GWL_STYLE = -16
@@ -35,20 +32,71 @@ PROCMEM = 0x0008 | 0x0010 | 0x0020 | 0x0040  # QUERY|VM_READ|VM_WRITE|OPERATE
 MEM_COMMIT_RESERVE = 0x1000 | 0x2000
 MEM_RELEASE = 0x8000
 
+LRESULT = ctypes.c_ssize_t
+SIZE_T = ctypes.c_size_t
+
 SendMessageW = user32.SendMessageW
-SendMessageW.restype = ctypes.c_long
+SendMessageW.argtypes = [c_void_p, wt.UINT, wt.WPARAM, wt.LPARAM]
+SendMessageW.restype = LRESULT
+
+SendMessageTimeoutW = user32.SendMessageTimeoutW
+SendMessageTimeoutW.argtypes = [
+    c_void_p, wt.UINT, wt.WPARAM, wt.LPARAM, wt.UINT, wt.UINT, ctypes.POINTER(LRESULT)
+]
+SendMessageTimeoutW.restype = LRESULT
+
 FindWindowW = user32.FindWindowW
+FindWindowW.argtypes = [wt.LPCWSTR, wt.LPCWSTR]
 FindWindowW.restype = c_void_p
+
 FindWindowExW = user32.FindWindowExW
+FindWindowExW.argtypes = [c_void_p, c_void_p, wt.LPCWSTR, wt.LPCWSTR]
 FindWindowExW.restype = c_void_p
+
 GetWindowThreadProcessId = user32.GetWindowThreadProcessId
+GetWindowThreadProcessId.argtypes = [c_void_p, ctypes.POINTER(wt.DWORD)]
+GetWindowThreadProcessId.restype = wt.DWORD
+
 GetWindowLongW = user32.GetWindowLongW
+GetWindowLongW.argtypes = [c_void_p, ctypes.c_int]
 GetWindowLongW.restype = ctypes.c_long
+
 SetWindowLongW = user32.SetWindowLongW
+SetWindowLongW.argtypes = [c_void_p, ctypes.c_int, ctypes.c_long]
+SetWindowLongW.restype = ctypes.c_long
+
+GetWindowRect = user32.GetWindowRect
+GetWindowRect.argtypes = [c_void_p, ctypes.POINTER(wt.RECT)]
+GetWindowRect.restype = wt.BOOL
+
+EnumWindows = user32.EnumWindows
+EnumWindows.argtypes = [c_void_p, wt.LPARAM]
+EnumWindows.restype = wt.BOOL
 
 user32.SetProcessDpiAwarenessContext.argtypes = [c_void_p]
+user32.SetProcessDpiAwarenessContext.restype = wt.BOOL
+
+kernel32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
 kernel32.OpenProcess.restype = c_void_p
+
+kernel32.VirtualAllocEx.argtypes = [c_void_p, c_void_p, SIZE_T, wt.DWORD, wt.DWORD]
 kernel32.VirtualAllocEx.restype = c_void_p
+
+kernel32.VirtualFreeEx.argtypes = [c_void_p, c_void_p, SIZE_T, wt.DWORD]
+kernel32.VirtualFreeEx.restype = wt.BOOL
+
+kernel32.WriteProcessMemory.argtypes = [
+    c_void_p, c_void_p, c_void_p, SIZE_T, ctypes.POINTER(SIZE_T)
+]
+kernel32.WriteProcessMemory.restype = wt.BOOL
+
+kernel32.ReadProcessMemory.argtypes = [
+    c_void_p, c_void_p, c_void_p, SIZE_T, ctypes.POINTER(SIZE_T)
+]
+kernel32.ReadProcessMemory.restype = wt.BOOL
+
+kernel32.CloseHandle.argtypes = [c_void_p]
+kernel32.CloseHandle.restype = wt.BOOL
 
 
 def enable_dpi_awareness() -> None:
@@ -81,30 +129,43 @@ def _hint(h) -> int:
     return (ctypes.cast(h, c_void_p).value or 0) if not isinstance(h, int) else h
 
 
+def _find_defview_in_children(parent: int) -> int | None:
+    child = FindWindowExW(c_void_p(parent), None, "SHELLDLL_DefView", None)
+    if child:
+        return _hint(child)
+    # Windows 11 24H2+ can host WorkerW as a child of Progman
+    worker = FindWindowExW(c_void_p(parent), None, "WorkerW", None)
+    while worker:
+        dv = FindWindowExW(c_void_p(worker), None, "SHELLDLL_DefView", None)
+        if dv:
+            return _hint(dv)
+        worker = FindWindowExW(c_void_p(parent), c_void_p(worker), "WorkerW", None)
+    return None
+
+
 def _find_workerw_defview() -> int | None:
-    found = []
-
-    @ctypes.WINFUNCTYPE(wt.BOOL, c_void_p, wt.LPARAM)
-    def _cb(hwnd, _l):
-        child = FindWindowExW(hwnd, None, "SHELLDLL_DefView", None)
-        if child:
-            found.append(_hint(child))
-        return True
-
     prog = _hint(FindWindowW("Progman", None))
     if prog:
-        # undocumented poke that spawns WorkerW holding the desktop view
-        res = wt.LPARAM(0)
-        user32.SendMessageTimeoutW(
-            c_void_p(prog), 0x052C, wt.WPARAM(0), wt.LPARAM(0), 0, 100, byref(res)
-        )
-        child = FindWindowExW(c_void_p(prog), None, "SHELLDLL_DefView", None)
-        if child:
-            return _hint(child)
+        dv = _find_defview_in_children(prog)
+        if dv:
+            return dv
     for w in _enum_windows():
         child = FindWindowExW(c_void_p(w), None, "SHELLDLL_DefView", None)
         if child:
             return _hint(child)
+    # Last resort: undocumented poke to ensure WorkerW/DefView exists
+    if prog:
+        res = LRESULT(0)
+        SendMessageTimeoutW(
+            c_void_p(prog), 0x052C, wt.WPARAM(0), wt.LPARAM(0), 0, 100, byref(res)
+        )
+        dv = _find_defview_in_children(prog)
+        if dv:
+            return dv
+        for w in _enum_windows():
+            child = FindWindowExW(c_void_p(w), None, "SHELLDLL_DefView", None)
+            if child:
+                return _hint(child)
     return None
 
 
@@ -116,7 +177,7 @@ def _enum_windows() -> list[int]:
         out.append(_hint(hwnd))
         return True
 
-    user32.EnumWindows(_cb, 0)
+    EnumWindows(ctypes.cast(_cb, c_void_p), 0)
     return out
 
 
@@ -143,21 +204,34 @@ class DesktopIcons:
         pid = wt.DWORD(0)
         GetWindowThreadProcessId(c_void_p(self.hwnd), byref(pid))
         self.pid = pid.value
-        self.proc = kernel32.OpenProcess(PROCMEM, False, pid)
+        self.proc = kernel32.OpenProcess(PROCMEM, False, self.pid)
         if not self.proc:
             raise ctypes.WinError()
-        # one reusable remote block: LVITEMW + POINT + text buffer
-        self._rstruct = kernel32.VirtualAllocEx(
-            self.proc, None, sizeof(LVITEMW), MEM_COMMIT_RESERVE, 0x04
-        )
-        self._rpoint = kernel32.VirtualAllocEx(
-            self.proc, None, 8, MEM_COMMIT_RESERVE, 0x04
-        )
-        self._rtext = kernel32.VirtualAllocEx(
-            self.proc, None, self.TEXT_BUF_CHARS * 2, MEM_COMMIT_RESERVE, 0x04
-        )
-        if not (self._rstruct and self._rpoint and self._rtext):
-            raise RuntimeError("VirtualAllocEx failed")
+        self._rstruct = None
+        self._rpoint = None
+        self._rtext = None
+        try:
+            # one reusable remote block: LVITEMW + POINT + text buffer
+            self._rstruct = kernel32.VirtualAllocEx(
+                self.proc, None, sizeof(LVITEMW), MEM_COMMIT_RESERVE, 0x04
+            )
+            self._rpoint = kernel32.VirtualAllocEx(
+                self.proc, None, sizeof(wt.POINT), MEM_COMMIT_RESERVE, 0x04
+            )
+            self._rtext = kernel32.VirtualAllocEx(
+                self.proc, None, self.TEXT_BUF_CHARS * 2, MEM_COMMIT_RESERVE, 0x04
+            )
+            if not (self._rstruct and self._rpoint and self._rtext):
+                raise RuntimeError("VirtualAllocEx failed")
+        except Exception:
+            self.close()
+            raise
+
+    def __enter__(self) -> DesktopIcons:
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.close()
 
     # ── basics ────────────────────────────────────────────────────────────
     def count(self) -> int:
@@ -208,16 +282,21 @@ class DesktopIcons:
             raise ctypes.WinError()
         SendMessageW(c_void_p(self.hwnd), LVM_SETITEMPOSITION32, index, self._rpoint)
 
+    def get_spacing(self) -> tuple[int, int]:
+        """Current icon cell size (cx, cy) in physical px."""
+        res = SendMessageW(c_void_p(self.hwnd), LVM_GETITEMSPACING, 0, 0)
+        return int(res & 0xFFFF), int((res >> 16) & 0xFFFF)
+
     def set_spacing(self, cx: int, cy: int) -> None:
         """Icon cell size in physical px (LVM_SETICONSPACING wants MAKELONG)."""
-        lparam = (int(cy) << 16) | (int(cx) & 0xFFFF)
+        lparam = ((int(cy) & 0xFFFF) << 16) | (int(cx) & 0xFFFF)
         SendMessageW(c_void_p(self.hwnd), LVM_SETICONSPACING, 0, lparam)
 
     def window_origin(self) -> tuple[int, int]:
         """Screen coords of the ListView client origin — item coords are
         client-relative, monitor rects are screen-absolute."""
         r = wt.RECT()
-        user32.GetWindowRect(c_void_p(self.hwnd), byref(r))
+        GetWindowRect(c_void_p(self.hwnd), byref(r))
         return r.left, r.top
 
     # ── style ─────────────────────────────────────────────────────────────
@@ -233,6 +312,13 @@ class DesktopIcons:
         SetWindowLongW(c_void_p(self.hwnd), GWL_STYLE, style)
 
     def close(self):
-        for addr in (self._rstruct, self._rpoint, self._rtext):
-            kernel32.VirtualFreeEx(self.proc, addr, 0, MEM_RELEASE)
-        kernel32.CloseHandle(self.proc)
+        proc = getattr(self, "proc", None)
+        if not proc:
+            return
+        for attr in ("_rstruct", "_rpoint", "_rtext"):
+            addr = getattr(self, attr, None)
+            if addr:
+                kernel32.VirtualFreeEx(proc, addr, 0, MEM_RELEASE)
+                setattr(self, attr, None)
+        kernel32.CloseHandle(proc)
+        self.proc = None

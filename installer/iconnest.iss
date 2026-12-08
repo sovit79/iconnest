@@ -1,6 +1,6 @@
 ; IconNest per-user installer (no admin). Build: ISCC.exe installer\iconnest.iss
 #define MyAppName "IconNest"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.2.1"
 #define MyAppPublisher "sovit79"
 #define MyAppExeName "IconNest.exe"
 
@@ -68,11 +68,11 @@ korean.RunLaunch=IconNest 실행
 japanese.TasksGroupBehavior=動作:
 japanese.TasksGroupAdditional=追加:
 japanese.TaskAutostart=ログオン時に IconNest を自動実行
-japanese.TaskDesktopIcon=デスクトップにショートアイコンを作成
+japanese.TaskDesktopIcon=デスクトップにショートカットを作成
 japanese.RunLaunch=IconNest を実行
 spanish.TasksGroupBehavior=Comportamiento:
 spanish.TasksGroupAdditional=Adicional:
-spanish.TaskAutostart=Iniciar IconNest al cerrar sesión
+spanish.TaskAutostart=Iniciar IconNest al iniciar sesión
 spanish.TaskDesktopIcon=Crear acceso directo en el escritorio
 spanish.RunLaunch=Ejecutar IconNest
 french.TasksGroupBehavior=Comportement :
@@ -136,10 +136,10 @@ danish.TaskAutostart=Start IconNest ved login
 danish.TaskDesktopIcon=Opret skrivebordsgenvej
 danish.RunLaunch=Kør IconNest
 norwegian.TasksGroupBehavior=Oppførsel:
-norwegian.TasksGroupAdditional=Tilleggs:
+norwegian.TasksGroupAdditional=Tillegg:
 norwegian.TaskAutostart=Start IconNest ved innlogging
-norwegian.TaskDesktopIcon=Skrivbordssnarvei opprett
-norwegian.RunLaunch=Kør IconNest
+norwegian.TaskDesktopIcon=Opprett skrivebordssnarvei
+norwegian.RunLaunch=Kjør IconNest
 finnish.TasksGroupBehavior=Toiminta:
 finnish.TasksGroupAdditional=Lisää:
 finnish.TaskAutostart=Käynnistä IconNest kirjautuessa
@@ -180,6 +180,11 @@ thai.TasksGroupAdditional=เพิ่มเติม:
 thai.TaskAutostart=เริ่ม IconNest เมื่อเข้าสู่ระบบ
 thai.TaskDesktopIcon=สร้างทางลัดบนเดสก์ท็อป
 thai.RunLaunch=รัน IconNest
+slovenian.TasksGroupBehavior=Vedenje:
+slovenian.TasksGroupAdditional=Dodatno:
+slovenian.TaskAutostart=Zaženi IconNest ob prijavi
+slovenian.TaskDesktopIcon=Ustvari bližnjico na namizju
+slovenian.RunLaunch=Zaženi IconNest
 
 [Tasks]
 Name: "autostart"; Description: "{cm:TaskAutostart}"; GroupDescription: "{cm:TasksGroupBehavior}"; Flags: unchecked

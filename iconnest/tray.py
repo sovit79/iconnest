@@ -19,11 +19,15 @@ kernel32 = ctypes.windll.kernel32
 
 WM_TRAY = 0x0800
 WM_APP_TASK = 0x8001
+WM_APP_SHOW = 0x8002
 WM_HOTKEY = 0x0312
 WM_DESTROY = 0x0002
+WM_NULL = 0x0000
+
+LRESULT = ctypes.c_ssize_t
 
 # precise prototypes: 64-bit handles/LPARAM overflow c_int defaults
-user32.DefWindowProcW.restype = ctypes.c_long
+user32.DefWindowProcW.restype = LRESULT
 user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT,
                                   wintypes.WPARAM, wintypes.LPARAM]
 user32.CreateWindowExW.restype = wintypes.HWND
@@ -33,32 +37,58 @@ user32.CreateWindowExW.argtypes = [wintypes.DWORD, wintypes.LPCWSTR,
                                    ctypes.c_int, wintypes.HWND, wintypes.HMENU,
                                    wintypes.HINSTANCE, wintypes.LPVOID]
 kernel32.GetModuleHandleW.restype = wintypes.HINSTANCE
+kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
 user32.RegisterClassExW.argtypes = [ctypes.c_void_p]
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int,
                                 ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                 wintypes.UINT]
+user32.CreatePopupMenu.restype = wintypes.HMENU
+user32.CreatePopupMenu.argtypes = []
+user32.DestroyMenu.argtypes = [wintypes.HMENU]
+user32.DestroyMenu.restype = wintypes.BOOL
 user32.TrackPopupMenu.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_int,
                                   ctypes.c_int, ctypes.c_int, wintypes.HWND,
                                   ctypes.c_void_p]
+user32.TrackPopupMenu.restype = wintypes.BOOL
 user32.AppendMenuW.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_size_t,
                                wintypes.LPCWSTR]
+user32.AppendMenuW.restype = wintypes.BOOL
+user32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+user32.GetCursorPos.restype = wintypes.BOOL
 user32.GetSystemMetrics.restype = ctypes.c_int
+user32.GetSystemMetrics.argtypes = [ctypes.c_int]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
 user32.DestroyWindow.argtypes = [wintypes.HWND]
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT,
                                 wintypes.WPARAM, wintypes.LPARAM]
+user32.PostMessageW.restype = wintypes.BOOL
 user32.SetForegroundWindow.argtypes = [wintypes.HWND]
 user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int,
                                   wintypes.UINT, wintypes.UINT]
 user32.UnregisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.DestroyIcon.argtypes = [wintypes.HICON]
+user32.GetDC.argtypes = [wintypes.HWND]
+user32.GetDC.restype = ctypes.c_void_p
+user32.ReleaseDC.argtypes = [wintypes.HWND, ctypes.c_void_p]
+user32.ReleaseDC.restype = ctypes.c_int
+user32.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND,
+                                 wintypes.LPCWSTR, wintypes.LPCWSTR]
+user32.FindWindowExW.restype = wintypes.HWND
+shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.c_void_p]
+shell32.Shell_NotifyIconW.restype = wintypes.BOOL
+
 WM_LBUTTONUP = 0x0202
 WM_RBUTTONUP = 0x0205
 WM_RBUTTONDBLCLK = 0x0206
 NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
 NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
+MF_CHECKED = 0x0008
+MF_SEPARATOR = 0x0800
+MOD_ALT = 0x0001
+MOD_CONTROL = 0x0002
 HKID = 0x4000  # hotkey id
-HOTKEY = (0x0002, ord("I"))  # CTRL + I
+HOTKEY = (MOD_ALT | MOD_CONTROL, ord("I"))  # CTRL + ALT + I
+TRAY_CLASS = "IconNestTrayWindow"
 
 MENU = ["scan", "groups", "grid", "column", "undo", "---",
         "open", "autostart", "---", "quit"]
@@ -117,9 +147,17 @@ def _hicon_from_image(image, size: int) -> int:
                     ("hbmMask", wt.HBITMAP), ("hbmColor", wt.HBITMAP)]
 
     gdi32 = ctypes.windll.gdi32
+    gdi32.CreateDIBSection.argtypes = [
+        ctypes.c_void_p, ctypes.c_void_p, wt.UINT,
+        ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p, wt.DWORD,
+    ]
     gdi32.CreateDIBSection.restype = wt.HBITMAP
+    gdi32.CreateBitmap.argtypes = [
+        ctypes.c_int, ctypes.c_int, wt.UINT, wt.UINT, ctypes.c_void_p,
+    ]
     gdi32.CreateBitmap.restype = wt.HBITMAP
     gdi32.DeleteObject.argtypes = [wt.HGDIOBJ]
+    user32.CreateIconIndirect.argtypes = [ctypes.c_void_p]
     user32.CreateIconIndirect.restype = ctypes.c_void_p
     hdc = user32.GetDC(None)
     try:
@@ -148,6 +186,29 @@ def _hicon_from_image(image, size: int) -> int:
         return hicon
     finally:
         user32.ReleaseDC(None, hdc)
+
+
+def is_msix_packaged() -> bool:
+    """True when running inside a Windows MSIX / Store package container."""
+    try:
+        fn = kernel32.GetCurrentPackageFullName
+        fn.argtypes = [ctypes.POINTER(wintypes.UINT), wintypes.LPWSTR]
+        fn.restype = ctypes.c_long
+        length = wintypes.UINT(0)
+        rc = fn(byref(length), None)
+        # APPMODEL_ERROR_NO_PACKAGE = 15700; ERROR_INSUFFICIENT_BUFFER = 122
+        return rc == 122 or (rc == 0 and length.value > 0)
+    except Exception:
+        return False
+
+
+def notify_existing_instance() -> bool:
+    """Ask an already-running IconNest tray window to show its UI."""
+    hwnd = user32.FindWindowExW(ctypes.c_void_p(-3), None, TRAY_CLASS, None)
+    if hwnd:
+        user32.PostMessageW(hwnd, WM_APP_SHOW, 0, 0)
+        return True
+    return False
 
 
 def autostart_enabled() -> bool:
@@ -205,6 +266,9 @@ class Tray:
         if msg == WM_HOTKEY:
             self._fire("groups")
             return 0
+        if msg == WM_APP_SHOW:
+            self._fire("open")
+            return 0
         if msg == WM_APP_TASK:
             with self._lock:
                 tasks, self._tasks = self._tasks, []
@@ -217,7 +281,7 @@ class Tray:
         return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
 
     def _bootstrap(self):
-        WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_long, wintypes.HWND,
+        WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND,
                                      wintypes.UINT, wintypes.WPARAM,
                                      wintypes.LPARAM)
         self._proc = WNDPROC(self._wnd)
@@ -241,7 +305,7 @@ class Tray:
         wc.cbSize = ctypes.sizeof(wc)
         wc.lpfnWndProc = ctypes.cast(self._proc, ctypes.c_void_p)
         wc.hInstance = kernel32.GetModuleHandleW(None)
-        wc.lpszClassName = "IconNestTrayWindow"
+        wc.lpszClassName = TRAY_CLASS
         user32.RegisterClassExW(byref(wc))
         self.hwnd = user32.CreateWindowExW(
             0, wc.lpszClassName, "IconNest", 0, 0, 0, 0, 0,
@@ -258,12 +322,18 @@ class Tray:
         # loop ended (WM_QUIT): tear down icon + hotkey
         shell32.Shell_NotifyIconW(NIM_DELETE, byref(self._data()))
         user32.UnregisterHotKey(ctypes.c_void_p(self.hwnd), HKID)
-        user32.DestroyIcon(self.icon)
+        if self.icon:
+            user32.DestroyIcon(self.icon)
+            self.icon = 0
         self.hwnd = 0
 
-    def stop(self):
-        if self.hwnd:
-            user32.PostMessageW(ctypes.c_void_p(self.hwnd), 0x0010, 0, 0)  # WM_CLOSE
+    def stop(self, timeout: float = 1.5):
+        hwnd = self.hwnd
+        if hwnd:
+            user32.PostMessageW(ctypes.c_void_p(hwnd), 0x0010, 0, 0)  # WM_CLOSE
+            th = getattr(self, "_thread", None)
+            if th and th.is_alive() and th is not threading.current_thread():
+                th.join(timeout=timeout)
 
     def post(self, fn):
         with self._lock:
@@ -294,9 +364,9 @@ class Tray:
         menu = user32.CreatePopupMenu()
         for n, key in enumerate(MENU, start=1):
             if key == "---":
-                user32.AppendMenuW(menu, 0x0010, 0, None)  # MF_SEPARATOR
+                user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
                 continue
-            flags = 0x0008 if key == "autostart" and self.autostart else 0
+            flags = MF_CHECKED if key == "autostart" and self.autostart else 0
             user32.AppendMenuW(menu, flags, n, i18n.t(MENU_KEYS[key]))
             ids[n] = key
         pt = wintypes.POINT()
@@ -304,6 +374,7 @@ class Tray:
         user32.SetForegroundWindow(ctypes.c_void_p(self.hwnd))
         choice = user32.TrackPopupMenu(menu, 0x0100 | 0x0002, pt.x, pt.y, 0,
                                        ctypes.c_void_p(self.hwnd), None)
+        user32.PostMessageW(ctypes.c_void_p(self.hwnd), WM_NULL, 0, 0)
         user32.DestroyMenu(menu)
         if choice and int(choice) in ids:
             self._fire(ids[int(choice)])

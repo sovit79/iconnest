@@ -29,21 +29,44 @@ FONT = ("Segoe UI", 10)
 FONT_B = ("Segoe UI Semibold", 10)
 
 
+def _asset_path(rel: str) -> Path:
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+    return base / rel
+
+
+def _acquire_single_instance() -> int | None:
+    """Create a per-user named mutex. Returns handle or None if already running."""
+    import ctypes
+    import ctypes.wintypes as wt
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, wt.BOOL, wt.LPCWSTR]
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    k32.CloseHandle.argtypes = [ctypes.c_void_p]
+    h = k32.CreateMutexW(None, False, "Local\\IconNest_SingleInstance_v1")
+    err = ctypes.get_last_error()
+    if h and err == 183:  # ERROR_ALREADY_EXISTS
+        k32.CloseHandle(h)
+        return None
+    return h
+
+
 class App:
-    def __init__(self, root: tk.Tk, start_hidden: bool = False):
+    def __init__(self, root: tk.Tk, start_hidden: bool = False,
+                 lang_override: str | None = None):
         self.root = root
         self.items: list[dict] = []
+        self._row_item: dict[str, dict] = {}
         self.busy = False
         self.tray = None
         self.cfg = self._load_cfg()
-        i18n.set_lang(self.cfg.get("lang"))
-        try:
-            self.n_mon = max(1, len(layout.monitors()))
-        except Exception:
-            self.n_mon = 1
+        i18n.set_lang(lang_override if lang_override else self.cfg.get("lang"))
+        self.n_mon = self._detect_monitors()
         self._apply_title()
+        self._apply_icon()
         root.configure(bg=BG)
-        root.geometry(f"{self.cfg.get('win_w', 860)}x{self.cfg.get('win_h', 580)}")
+        w = max(640, int(self.cfg.get("win_w", 860)))
+        h = max(420, int(self.cfg.get("win_h", 580)))
+        root.geometry(f"{w}x{h}")
         self._style()
         self._make_vars()
         self.container = tk.Frame(root, bg=BG)
@@ -55,6 +78,21 @@ class App:
         else:
             root.after(80, self.scan)
 
+    @staticmethod
+    def _detect_monitors() -> int:
+        try:
+            return max(1, len(layout.monitors()))
+        except Exception:
+            return 1
+
+    def _apply_icon(self):
+        try:
+            ico = _asset_path("assets/icon.ico")
+            if ico.exists():
+                self.root.iconbitmap(default=str(ico))
+        except Exception:
+            pass
+
     # ── config ─────────────────────────────────────────────────────────────
     def _load_cfg(self) -> dict:
         try:
@@ -64,9 +102,19 @@ class App:
             return {}
 
     def save_cfg(self):
+        """Must be called from the Tk main thread."""
         try:
             import json
             CONFIG.parent.mkdir(parents=True, exist_ok=True)
+            win_w = int(self.cfg.get("win_w", 860))
+            win_h = int(self.cfg.get("win_h", 580))
+            try:
+                if self.root.winfo_viewable():
+                    cw, ch = self.root.winfo_width(), self.root.winfo_height()
+                    if cw >= 400 and ch >= 300:
+                        win_w, win_h = cw, ch
+            except Exception:
+                pass
             cfg = {
                 "mode": self.mode.get(), "cols": self._int(self.cols, 6),
                 "cellw": self._int(self.cellw, 120),
@@ -76,7 +124,10 @@ class App:
                 "monitor_mode": self.monitor_mode.get(),
                 "cat_screen": self.cat_screen,
                 "lang": i18n.LANG,
+                "win_w": win_w,
+                "win_h": win_h,
             }
+            self.cfg = cfg
             CONFIG.write_text(json.dumps(cfg, ensure_ascii=False), "utf-8")
         except Exception:
             pass
@@ -122,7 +173,7 @@ class App:
 
     def _tray_action(self, name: str):
         if name in ("groups", "grid", "column"):
-            self.root.after(0, lambda: self._quick_arrange(name))
+            self.root.after(0, lambda m=name: self._quick_arrange(m))
         elif name == "scan":
             self.root.after(0, lambda: self.scan(web=True))
         elif name == "undo":
@@ -130,14 +181,24 @@ class App:
         elif name == "open":
             self.root.after(0, self.show_window)
         elif name == "autostart":
-            self._toggle_autostart()
+            self.root.after(0, self._toggle_autostart)
         elif name == "quit":
-            self.save_cfg()
-            self.root.after(0, self.root.destroy)
+            self.root.after(0, self._quit_app)
+
+    def _quit_app(self):
+        self.save_cfg()
+        if self.tray:
+            self.tray.stop()
+            self.tray = None
+        self.root.destroy()
 
     def _toggle_autostart(self):
         from . import tray as T
         try:
+            if T.is_msix_packaged():
+                self.say(t("st_autostart_err",
+                           e="Manage startup in Windows Settings > Apps > Startup"))
+                return
             if getattr(sys, "frozen", False):
                 cmd = f'"{sys.executable}" --tray'
             else:
@@ -156,8 +217,7 @@ class App:
     def _quick_arrange(self, mode: str):
         self.mode.set(mode)
         if not self.items:
-            self.scan()
-            self.root.after(1200, lambda: self.apply())
+            self.scan(on_done=self.apply)
         else:
             self.apply()
 
@@ -171,15 +231,12 @@ class App:
             pass
 
     def _on_close(self):
-        # X hides to tray when tray is active, quits otherwise
+        # X hides to tray when tray is active (never auto-arranges desktop!), quits otherwise
         if self.tray:
             self.save_cfg()
             self.root.withdraw()
-            if self.items:
-                self.apply()
         else:
-            self.save_cfg()
-            self.root.destroy()
+            self._quit_app()
 
     # ── chrome ─────────────────────────────────────────────────────────────
     def _style(self):
@@ -302,6 +359,7 @@ class App:
 
     # ── category → screen dialog ───────────────────────────────────────────
     def _assign_dialog(self):
+        self.n_mon = self._detect_monitors()
         top = tk.Toplevel(self.root)
         top.title(t("assign_title"))
         top.configure(bg=BG)
@@ -364,10 +422,40 @@ class App:
             self.tree.tag_configure(cat, foreground=color)
         vs = ttk.Scrollbar(wrap, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=vs.set)
+        self.tree.bind("<Button-3>", self._on_row_right_click)
         self.tree.pack(side="left", fill="both", expand=True)
         vs.pack(side="left", fill="y")
         if self.items:
             self._fill(self.items)
+
+    def _on_row_right_click(self, event):
+        row_id = self.tree.identify_row(event.y)
+        if not row_id or row_id not in self._row_item:
+            return
+        self.tree.selection_set(row_id)
+        item = self._row_item[row_id]
+        if item.get("cat") == "system":
+            return
+        menu = tk.Menu(self.root, tearoff=0, bg=CARD, fg=FG,
+                       activebackground="#2f4a6e", activeforeground=FG)
+        for cat in layout.ORDER:
+            label = cat_label(cat)
+            if cat == item.get("cat"):
+                label = "✓ " + label
+            menu.add_command(
+                label=label,
+                command=lambda it=item, c=cat: self._reassign_item(it, c),
+            )
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+
+    def _reassign_item(self, item: dict, new_cat: str):
+        item["cat"] = new_cat
+        item["src"] = "manual"
+        pipeline.set_manual_category(item["name"], new_cat)
+        self._fill(self.items)
 
     def _statusbar(self):
         self.status = tk.Label(self.container, text=t("status_ready"), anchor="w",
@@ -388,9 +476,12 @@ class App:
 
     # ── actions ────────────────────────────────────────────────────────────
     def say(self, text):
-        self.root.after(0, lambda: self.status.config(text=text))
+        try:
+            self.root.after(0, lambda msg=text: self.status.config(text=msg))
+        except Exception:
+            pass
 
-    def scan(self, web: bool = False):
+    def scan(self, web: bool = False, on_done=None):
         if self.busy:
             return
         self.busy = True
@@ -398,13 +489,28 @@ class App:
         self.say(t("st_web") if use_web else t("st_scanning"))
 
         def work():
-            items = pipeline.scan(use_web=use_web)
-            self.root.after(0, lambda: self._fill(items))
+            try:
+                items = pipeline.scan(use_web=use_web)
+            except Exception as e:
+                def on_err(err=e):
+                    self.busy = False
+                    self.say(f"Error: {err}")
+                self.root.after(0, on_err)
+                return
+
+            def on_ok(res=items):
+                self._fill(res)
+                if on_done and res:
+                    on_done()
+
+            self.root.after(0, on_ok)
+
         threading.Thread(target=work, daemon=True).start()
 
     def _fill(self, items):
         from collections import Counter
         self.items = items
+        self._row_item = {}
         if not hasattr(self, "tree"):
             self.busy = False
             return
@@ -412,9 +518,10 @@ class App:
         for it in sorted(items, key=lambda d: (d["cat"], d["name"])):
             tgt = str(it.get("path") or it.get("target") or "")
             badge = t("web_badge") if is_web(it["src"]) else ""
-            self.tree.insert("", "end", tags=(it["cat"],), values=(
+            iid = self.tree.insert("", "end", tags=(it["cat"],), values=(
                 cat_label(it["cat"]) + badge, src_label(it["src"]),
                 it["name"], tgt))
+            self._row_item[iid] = it
         c = Counter(i["cat"] for i in items)
         summary = " · ".join(f"{cat_label(k)} {v}" for k, v in c.most_common())
         msg = t("items_summary", n=len(items), detail=summary)
@@ -426,7 +533,9 @@ class App:
         self.busy = False
 
     def apply(self):
-        if self.busy or not self.items:
+        if self.busy:
+            return
+        if not self.items:
             self.say(t("st_scan_first"))
             return
         self.busy = True
@@ -437,17 +546,30 @@ class App:
         mon = self.monitor_mode.get()
         cat_screen = dict(self.cat_screen)
         cluster = bool(self.cluster_var.get())
+        items_snap = list(self.items)
 
         def work():
-            n = pipeline.apply_layout(self.items, mode=mode, cols=cols, cell=cell,
-                                      monitor_mode=mon, cat_screen=cat_screen,
-                                      cluster=cluster)
-            self.say(t("st_applied", n=n))
-            self.busy = False
-            self.save_cfg()
-            if self.tray:
-                self.tray.refresh_tip(t("traytip_last",
-                                         mode=t("mode_word").get(mode, mode)))
+            try:
+                n = pipeline.apply_layout(items_snap, mode=mode, cols=cols, cell=cell,
+                                          monitor_mode=mon, cat_screen=cat_screen,
+                                          cluster=cluster)
+            except Exception as e:
+                def on_err(err=e):
+                    self.busy = False
+                    self.say(f"Error: {err}")
+                self.root.after(0, on_err)
+                return
+
+            def on_ok(count=n):
+                self.say(t("st_applied", n=count))
+                self.busy = False
+                self.save_cfg()
+                if self.tray:
+                    self.tray.refresh_tip(t("traytip_last",
+                                             mode=i18n.mode_word(mode)))
+
+            self.root.after(0, on_ok)
+
         threading.Thread(target=work, daemon=True).start()
 
     def undo(self):
@@ -458,26 +580,47 @@ class App:
         def work():
             try:
                 n = pipeline.undo()
-                self.say(t("st_undone", n=n))
+                msg = t("st_undone", n=n)
             except FileNotFoundError:
-                self.say(t("st_no_snap"))
-            self.busy = False
+                msg = t("st_no_snap")
+            except Exception as e:
+                msg = f"Error: {e}"
+
+            def on_done(text=msg):
+                self.say(text)
+                self.busy = False
+
+            self.root.after(0, on_done)
+
         threading.Thread(target=work, daemon=True).start()
 
 
 def main():
+    from . import tray as T
     ap = argparse.ArgumentParser("iconnest")
     ap.add_argument("--tray", action="store_true", help="start hidden in tray")
     ap.add_argument("--lang", choices=list(i18n.STR), help="override UI language")
     args, _ = ap.parse_known_args()
-    if args.lang:
-        i18n.set_lang(args.lang)
-    root = tk.Tk()
-    app = App(root, start_hidden=args.tray)
-    app.start_tray()          # tray always on; X hides to it
-    if args.tray:
-        app.scan()            # silent background pass keeps cache warm
-    root.mainloop()
+
+    mutex = _acquire_single_instance()
+    if mutex is None:
+        if not args.tray:
+            T.notify_existing_instance()
+        return
+
+    try:
+        root = tk.Tk()
+        app = App(root, start_hidden=args.tray, lang_override=args.lang)
+        app.start_tray()          # tray always on; X hides to it
+        if args.tray:
+            app.scan()            # silent background pass keeps cache warm
+        root.mainloop()
+    finally:
+        if mutex:
+            import ctypes
+            k32 = ctypes.windll.kernel32
+            k32.CloseHandle.argtypes = [ctypes.c_void_p]
+            k32.CloseHandle(mutex)
 
 
 if __name__ == "__main__":

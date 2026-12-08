@@ -1,6 +1,7 @@
 """Map desktop ListView names -> real files, and resolve what they point at."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import ctypes
 import os
 from ctypes import byref, create_unicode_buffer, wintypes
@@ -64,13 +65,70 @@ def match_path(view_name: str, table: dict, used: set[Path]) -> Path | None:
     return None
 
 
-def shortcut_target(path: Path) -> str:
-    if path.suffix.lower() != ".lnk":
-        return ""
+@contextmanager
+def com_scope():
+    """Initialize COM STA on the current thread (needed on worker threads)."""
+    inited = False
     try:
-        import win32com.client  # pywin32
-
-        sh = win32com.client.Dispatch("WScript.Shell")
-        return (sh.CreateShortcut(str(path)).TargetPath or "").strip()
+        import pythoncom
+        pythoncom.CoInitialize()
+        inited = True
     except Exception:
+        pass
+    try:
+        yield
+    finally:
+        if inited:
+            try:
+                import pythoncom
+                pythoncom.CoUninitialize()
+            except Exception:
+                pass
+
+
+def _url_target(path: Path) -> str:
+    """Parse URL=... from a Windows .url / .website InternetShortcut file."""
+    for enc in ("utf-8-sig", "mbcs", "latin-1"):
+        try:
+            text = path.read_text(encoding=enc)
+            break
+        except Exception:
+            continue
+    else:
         return ""
+    in_section = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith((";", "#")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            in_section = line[1:-1].strip().lower() == "internetshortcut"
+            continue
+        if in_section or "=" in line:
+            k, sep, v = line.partition("=")
+            if sep and k.strip().lower() == "url":
+                return v.strip()
+    return ""
+
+
+def shortcut_target(path: Path) -> str:
+    ext = path.suffix.lower()
+    if ext in (".url", ".website"):
+        return _url_target(path)
+    if ext != ".lnk":
+        return ""
+    with com_scope():
+        sh = None
+        sc = None
+        try:
+            import win32com.client  # pywin32
+
+            sh = win32com.client.Dispatch("WScript.Shell")
+            sc = sh.CreateShortcut(str(path))
+            return (sc.TargetPath or "").strip()
+        except Exception:
+            return ""
+        finally:
+            # Release COM wrappers BEFORE com_scope() calls CoUninitialize()
+            sc = None
+            sh = None

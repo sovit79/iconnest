@@ -24,7 +24,7 @@ KO: 바탕화면 아이콘을 스캔해 게임·앱·문서를 자동으로 가�
 - **화면 분할**: 모니터마다 제자리를 유지하거나, 전체를 한 화면에 모으거나, "게임은 2번 화면, 문서는 1번 화면"처럼 분류별로 화면을 배정할 수 있다.
 - **배열**: 분류별 그룹 / 격자 / 우측 도크 3가지. 같은 종류끼리 인접 배치는 기본 ON.
 - **되돌리기**: 배열 전 위치를 스냅샷해 언제든 원상복구.
-- **언어**: 영어(기본)·한국어. Windows UI 언어 자동 감지, 창에서 즉시 전환.
+- **언어**: 33개 언어 지원. Windows UI 언어 자동 감지, 창에서 즉시 전환.
 - 트레이 상주 + Ctrl+Alt+I 원터치 배열.
 
 ### 개인 정보
@@ -41,7 +41,7 @@ KO: 바탕화면 아이콘을 스캔해 게임·앱·문서를 자동으로 가�
 | shots/hero.png | AI 히어로 배너 + 타이틀 | 1920×1080 |
 
 ## 키워드
-desktop organizer, icon tidy, icons, arrange, cluster, multitmonitor, cleaner, 정렬, 바탕화면
+desktop organizer, icon tidy, icons, arrange, cluster, multimonitor, cleaner, 정렬, 바탕화면
 
 ## 제출 절차 (사람 액션)
 1. Partner Center → Products → Add product → Apps and games → 예약된 `IconNest.DesktopIconOrganizer` 연결
