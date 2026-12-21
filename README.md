@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
-  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/license-Proprietary-22d3ee" alt="License: Proprietary"/>
   <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
   <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
 </p>
@@ -107,6 +107,6 @@ makeappx pack /d build\stage /p build\IconNest_1.2.0_x64.msix /o            # �
 
 ## 스토어 & 라이선스
 
-등록 자산과 제출 절차는 [STORE.md](STORE.md). 코드는 MIT 라이선스 — 자유롭게 읽고, 포크하고, 학습하라. 다만 **IconNest이라는 이름과 Microsoft Store 유료 목록은 코드와 별개다**: 저장소를 그대로 다시 팔지 말고, 쓰다가 마음에 들었다면 스토어에서 한 번 사 주세요.
+등록 자산과 제출 절차는 [STORE.md](STORE.md). 코드는 독점 라이선스(All rights reserved) — 소스는 열람·참고용으로만 공개한다. 복사·수정·재배포·재판매·파생물 제작은 서면 허가 없이 금지한다. **IconNest이라는 이름과 Microsoft Store 유료 목록은 코드와 별개다.** 쓰다가 마음에 들었다면 스토어에서 한 번 사 주세요.
 
 관련 프로젝트: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

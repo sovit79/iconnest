@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
-  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/license-Proprietary-22d3ee" alt="License: Proprietary"/>
   <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
   <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
 </p>
@@ -59,6 +59,6 @@ IconNest 直接读取 Windows 桌面的**真实 ListView**，扫描每个图标�
 
 ## 商店与许可
 
-提交资产见 [STORE.md](STORE.md)。代码采用 MIT 许可 — 阅读、fork、学习随意。但 **IconNest 名称与 Microsoft Store 销售页与代码分离**：请不要把本仓库原样转售；如果它在你的桌面上挣到了位置，去商店买一次就是最好的感谢。
+提交资产见 [STORE.md](STORE.md)。代码采用专有许可（保留所有权利）— 源代码仅公开供查看与参考；未经事先书面许可，禁止复制、修改、再分发、转售或创作衍生作品。**IconNest 名称与 Microsoft Store 销售页与代码分离**。如果它在你的桌面上挣到了位置，去商店买一次就是最好的感谢。
 
 相关项目: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

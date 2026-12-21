@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
-  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/license-Proprietary-22d3ee" alt="License: Proprietary"/>
   <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
   <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
 </p>
@@ -85,6 +85,6 @@ makeappx pack /d build\stage /p build\IconNest_1.2.0_x64.msix /o   # unsigned, f
 
 ## Store & license
 
-Submission assets: [STORE.md](STORE.md). The code is MIT-licensed — read, fork, learn freely. But the **IconNest name and the Microsoft Store listing are separate from the code**: please don't resell this repo as-is; if the app earned your keep on your desktop, buying it once on the Store is the best thank-you.
+Submission assets: [STORE.md](STORE.md). The code is proprietary (all rights reserved) — the source is published for viewing and reference only; copying, modifying, redistributing, reselling, or creating derivative works requires prior written permission. The **IconNest name and the Microsoft Store listing are separate from the code**. If the app earned your keep on your desktop, buying it once on the Store is the best thank-you.
 
 Related: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

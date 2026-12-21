@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
-  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/license-Proprietary-22d3ee" alt="License: Proprietary"/>
   <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
   <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
 </p>
@@ -61,6 +61,6 @@ IconNest は Windows デスクトップの**実際の ListView を読み取り**
 
 ## ストアとライセンス
 
-提出資産は [STORE.md](STORE.md)。コードは MIT ライセンス — 読む・フォークする・学ぶのは自由です。ただし **IconNest という名前と Microsoft Store の販売リストはコードとは別**です。リポジトリそのままの再販売は避け、デスクトップで役立ったなら Store で一度購入することが最高の応援です。
+提出資産は [STORE.md](STORE.md)。コードは独占ライセンス（All rights reserved）— ソースは閲覧・参照用としてのみ公開しています。コピー・改変・再配布・再販売・派生作品の作成には事前の書面による許可が必要です。**IconNest という名前と Microsoft Store の販売リストはコードとは別**です。デスクトップで役立ったなら Store で一度購入することが最高の応援です。
 
 関連: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)

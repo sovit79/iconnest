@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows-0ea5e9" alt="Platform: Windows"/>
-  <img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="License: MIT"/>
+  <img src="https://img.shields.io/badge/license-Proprietary-22d3ee" alt="License: Proprietary"/>
   <img src="https://img.shields.io/badge/languages-33-f59e0b" alt="33 UI languages"/>
   <a href="https://github.com/sovit79/iconnest/releases"><img src="https://img.shields.io/github/v/release/sovit79/iconnest?color=FF8C1A&label=release" alt="Release"/></a>
 </p>
@@ -59,6 +59,6 @@ escanear → clasificar (caché) → [refuerzo web] → decisión de pantalla/la
 
 ## Tienda y licencia
 
-Activos de publicación: [STORE.md](STORE.md). El código es MIT — leer, forkear y aprender libremente. Pero **el nombre IconNest y la ficha de pago en Microsoft Store son independientes del código**: no revendas este repo tal cual; si la app te resultó útil, comprarla una vez en la Store es el mejor agradecimiento.
+Activos de publicación: [STORE.md](STORE.md). El código es propietario (todos los derechos reservados) — el código se publica solo para consulta y referencia; copiar, modificar, redistribuir, revender o crear obras derivadas requiere permiso previo por escrito. **El nombre IconNest y la ficha de pago en Microsoft Store son independientes del código.** Si la app te resultó útil, comprarla una vez en la Store es el mejor agradecimiento.
 
 Relacionados: [GridTile](https://github.com/sovit79/gridtile) · [session-tracker](https://github.com/sovit79/session-tracker)
