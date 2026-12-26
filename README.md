@@ -26,6 +26,23 @@ Windows 바탕화면의 아이콘을 **실제 ListView를 읽어서** 스캔하�
 - 개인정보 처리방침: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (원문 `docs/PRIVACY_POLICY_KO.md`)
 - 릴리스(설치 파일, 무료): https://github.com/sovit79/iconnest/releases
 
+## ⬇️ 다운로드 · 설치 (Windows 10/11 x64)
+
+| 파일 | 크기 | 언제 쓰나 |
+|---|---|---|
+| **[IconNest-Setup-1.2.1.exe](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest-Setup-1.2.1.exe)** | 15.7 MB | 일반 설치 — 권장 |
+| [IconNest_1.2.1_x64.msix](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest_1.2.1_x64.msix) | 21.0 MB | MSIX(앱 패키지)가 필요할 때 |
+
+1. exe를 받아 실행한다. SmartScreen 경고가 뜨면 **추가 정보 → 실행** (설치 파일 서명 인증서가 아직 초기(자체 서명)라 경고가 뜨는 것이 정상)
+2. 설치 창에서 Next → Install. 사용자 폴더 `%LOCALAPPDATA%\Programs\IconNest`에 설치되고 **관리자 권한은 필요 없다**
+3. 실행 후 **Ctrl+Alt+I** 또는 트레이 아이콘 우클릭 → 지금 정리
+
+체크섬 확인 (PowerShell):
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SHA256
+# 94cfc21baff5188140d83abb1c29b1b1445f7a2ad451ffb51e42b10bea8ceb61
+```
+
 ## ☕ 후원 (Solana)
 
 ```

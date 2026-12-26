@@ -26,6 +26,23 @@ IconNest lee el **ListView real del escritorio** en Windows, escanea cada icono,
 - Política de privacidad: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - Releases (instalador gratis): https://github.com/sovit79/iconnest/releases
 
+## ⬇️ Descarga e instalación (Windows 10/11 x64)
+
+| Archivo | Tamaño | Cuándo usarlo |
+|---|---|---|
+| **[IconNest-Setup-1.2.1.exe](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest-Setup-1.2.1.exe)** | 15.7 MB | Instalación normal — recomendada |
+| [IconNest_1.2.1_x64.msix](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest_1.2.1_x64.msix) | 21.0 MB | Si necesitas el paquete MSIX |
+
+1. Descarga el exe y ejecútalo. Si aparece el aviso de SmartScreen, pulsa **Más información → Ejecutar de todos modos** (el certificado de firma aún es nuevo, por eso avisa)
+2. Next → Install. Se instala en `%LOCALAPPDATA%\Programs\IconNest` y **no necesita permisos de administrador**
+3. Ábrela y pulsa **Ctrl+Alt+I** o clic derecho en el icono de la bandeja → ordenar ahora
+
+Verificar la suma de comprobación (PowerShell):
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SHA256
+# 94cfc21baff5188140d83abb1c29b1b1445f7a2ad451ffb51e42b10bea8ceb61
+```
+
 ## ☕ Patrocina (Solana)
 
 ```
