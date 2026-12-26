@@ -26,6 +26,23 @@ IconNest 直接读取 Windows 桌面的**真实 ListView**，扫描每个图标�
 - 隐私政策: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - 发布页（免费安装包）: https://github.com/sovit79/iconnest/releases
 
+## ⬇️ 下载与安装 (Windows 10/11 x64)
+
+| 文件 | 大小 | 用途 |
+|---|---|---|
+| **[IconNest-Setup-1.2.1.exe](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest-Setup-1.2.1.exe)** | 15.7 MB | 常规安装 — 推荐 |
+| [IconNest_1.2.1_x64.msix](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest_1.2.1_x64.msix) | 21.0 MB | 需要 MSIX 应用包时 |
+
+1. 下载 exe 并运行。若出现 SmartScreen 警告，请点击 **更多信息 → 仍要运行**（签名证书尚新，出现警告属正常）
+2. Next → Install。安装到 `%LOCALAPPDATA%\Programs\IconNest`，**无需管理员权限**
+3. 启动后按 **Ctrl+Alt+I**，或右键托盘图标 → 立即整理
+
+校验哈希 (PowerShell):
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SHA256
+# 94cfc21baff5188140d83abb1c29b1b1445f7a2ad451ffb51e42b10bea8ceb61
+```
+
 ## ☕ 赞助（Solana）
 
 ```

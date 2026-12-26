@@ -26,6 +26,23 @@ IconNest は Windows デスクトップの**実際の ListView を読み取り**
 - プライバシーポリシー: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - リリース（無料インストーラー）: https://github.com/sovit79/iconnest/releases
 
+## ⬇️ ダウンロード・インストール (Windows 10/11 x64)
+
+| ファイル | サイズ | 用途 |
+|---|---|---|
+| **[IconNest-Setup-1.2.1.exe](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest-Setup-1.2.1.exe)** | 15.7 MB | 通常のインストール — 推奨 |
+| [IconNest_1.2.1_x64.msix](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest_1.2.1_x64.msix) | 21.0 MB | MSIX パッケージが必要な場合 |
+
+1. exe をダウンロードして実行。SmartScreen の警告が出たら **詳細情報 → 実行**（署名証明書がまだ新しいため警告が出ます）
+2. Next → Install。`%LOCALAPPDATA%\Programs\IconNest` にインストールされ、**管理者権限は不要**
+3. 起動して **Ctrl+Alt+I**、またはトレイアイコンを右クリック → 今すぐ整理
+
+チェックサム確認 (PowerShell):
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SHA256
+# 94cfc21baff5188140d83abb1c29b1b1445f7a2ad451ffb51e42b10bea8ceb61
+```
+
 ## ☕ サポート (Solana)
 
 ```

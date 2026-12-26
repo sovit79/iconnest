@@ -26,6 +26,23 @@ IconNest reads the **live desktop ListView** on Windows, scans every icon, auto-
 - Privacy policy: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (`docs/PRIVACY_POLICY_KO.md`)
 - Releases (free installer): https://github.com/sovit79/iconnest/releases
 
+## ⬇️ Download & install (Windows 10/11 x64)
+
+| File | Size | When to use |
+|---|---|---|
+| **[IconNest-Setup-1.2.1.exe](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest-Setup-1.2.1.exe)** | 15.7 MB | Normal install — recommended |
+| [IconNest_1.2.1_x64.msix](https://github.com/sovit79/iconnest/releases/download/v1.2.1/IconNest_1.2.1_x64.msix) | 21.0 MB | If you need the MSIX app package |
+
+1. Download the exe and run it. If SmartScreen warns, click **More info → Run anyway** (the installer's signing certificate is still new/self-signed, so the warning is expected)
+2. Next → Install. It installs to `%LOCALAPPDATA%\Programs\IconNest` with **no admin rights needed**
+3. Launch it, then press **Ctrl+Alt+I** or right-click the tray icon → tidy now
+
+Verify the checksum (PowerShell):
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SHA256
+# 94cfc21baff5188140d83abb1c29b1b1445f7a2ad451ffb51e42b10bea8ceb61
+```
+
 ## ☕ Sponsor (Solana)
 
 ```
