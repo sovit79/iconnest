@@ -21,7 +21,7 @@ IconNest は Windows デスクトップの**実際の ListView を読み取り**
 
 > **💜 応援は $0.99 で** — インストーラーはこのリポジトリの [Releases](https://github.com/sovit79/iconnest/releases) から**誰でも無料**でダウンロードできます。気に入っていただけたら [Microsoft Store での $0.99 購入](https://apps.microsoft.com/detail/9NXLTNRFBF19)で応援してもらえると嬉しいです。無料版・有料版の機能は 100% 同一で、購入は開発とアップデートの原資になります。
 
-- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(承認後公開)*
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19
 - ホームページ: https://sovit79.github.io/iconnest/
 - プライバシーポリシー: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - リリース（無料インストーラー）: https://github.com/sovit79/iconnest/releases

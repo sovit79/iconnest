@@ -21,7 +21,7 @@ Windows 바탕화면의 아이콘을 **실제 ListView를 읽어서** 스캔하�
 
 > **💜 응원은 $0.99로** — 설치 파일은 이 저장소 [릴리스](https://github.com/sovit79/iconnest/releases)에서 **누구나 무료로** 내려받을 수 있다. 써 보고 만족했다면 [Microsoft Store에서 $0.99 구매](https://apps.microsoft.com/detail/9NXLTNRFBF19)로 응원해 줬으면 좋겠다. 유료·무료 기능이 100% 동일하고, 구매는 오직 개발과 업데이트의 원동력이 된다.
 
-- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(승인 완료 후 활성)*
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19
 - 홈페이지: https://sovit79.github.io/iconnest/ · 소개 글: https://gridtile.xyz/iconnest.html
 - 개인정보 처리방침: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (원문 `docs/PRIVACY_POLICY_KO.md`)
 - 릴리스(설치 파일, 무료): https://github.com/sovit79/iconnest/releases

@@ -21,7 +21,7 @@ IconNest 直接读取 Windows 桌面的**真实 ListView**，扫描每个图标�
 
 > **💜 支持请花 $0.99** — 安装包在本仓库 [Releases](https://github.com/sovit79/iconnest/releases) **人人免费下载**。如果你觉得好用，欢迎在 [Microsoft Store 花 $0.99 购买](https://apps.microsoft.com/detail/9NXLTNRFBF19)以示支持。免费版与付费版功能 100% 相同，购买就是开发与更新的动力。
 
-- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *（审核通过后上线）*
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19
 - 主页: https://sovit79.github.io/iconnest/
 - 隐私政策: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - 发布页（免费安装包）: https://github.com/sovit79/iconnest/releases

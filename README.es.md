@@ -21,7 +21,7 @@ IconNest lee el **ListView real del escritorio** en Windows, escanea cada icono,
 
 > **💜 Apóyame por $0.99** — el instalador es **gratis para todos** desde las [Releases](https://github.com/sovit79/iconnest/releases) de este repo. Si la app te gusta, considera comprarla por [$0.99 en Microsoft Store](https://apps.microsoft.com/detail/9NXLTNRFBF19). Versión gratis y de pago son 100% idénticas en funciones; la compra financia desarrollo y actualizaciones.
 
-- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(activo tras aprobación)*
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19
 - Página web: https://sovit79.github.io/iconnest/
 - Política de privacidad: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e
 - Releases (instalador gratis): https://github.com/sovit79/iconnest/releases

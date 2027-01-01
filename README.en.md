@@ -21,7 +21,7 @@ IconNest reads the **live desktop ListView** on Windows, scans every icon, auto-
 
 > **💜 Show support for $0.99** — the installer is **free for everyone** from this repo's [Releases](https://github.com/sovit79/iconnest/releases). If you like the app, consider buying it on the [Microsoft Store for $0.99](https://apps.microsoft.com/detail/9NXLTNRFBF19). Free and paid builds are 100% feature-identical; a purchase simply funds development and updates.
 
-- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19 *(live after approval)*
+- Microsoft Store: https://apps.microsoft.com/detail/9NXLTNRFBF19
 - Homepage: https://sovit79.github.io/iconnest/
 - Privacy policy: https://gist.github.com/sovit79/3b83b223400a22b45cf51ac18502532e (`docs/PRIVACY_POLICY_KO.md`)
 - Releases (free installer): https://github.com/sovit79/iconnest/releases
