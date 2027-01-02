@@ -1,9 +1,11 @@
-# IconNest — 스토어 등록 팩 (MS Store $0.99)
+# IconNest — 스토어 등록 팩 (MS Store $0.99 · 게시 완료)
 
-이 파일은 Microsoft Store 제출 시 그대로 붙넣는 자산이다. 결제·제출 클릭은 사람만 한다.
+**게시 완료 (2027-01-02 실측)**: Microsoft Store 공개 중 —
+https://apps.microsoft.com/detail/9NXLTNRFBF19 · 가격 US$0.99(en-US) · ₩1,200(ko-KR).
+이 파일은 Microsoft Store 제출 시 그대로 붙넣는 자산이다(아래 제출 절차는 제출 당시 기록). 결제·제출 클릭은 사람만 한다.
 
 ## 기본 정보
-- Product name: **IconNest: Desktop Icon Organizer** (예약 확인 필요, 50자 이내)
+- Product name: **IconNest: Desktop Icon Organizer** (등록 완료, 50자 이내)
 - Publisher display: sovit79 (기존 계정)
 - 가격: $0.99 티어 (1.00 티어 없음)
 - 카테고리: Productivity > Utilities
@@ -43,7 +45,7 @@ KO: 바탕화면 아이콘을 스캔해 게임·앱·문서를 자동으로 가�
 ## 키워드
 desktop organizer, icon tidy, icons, arrange, cluster, multimonitor, cleaner, 정렬, 바탕화면
 
-## 제출 절차 (사람 액션)
+## 제출 절차 (제출 완료 · 참고 기록)
 1. Partner Center → Products → Add product → Apps and games → 예약된 `IconNest.DesktopIconOrganizer` 연결
 2. 스토어용 메타데이터: 위 EN/KO 문구 붙넣기 + shots/ 업로드(1920×1080 이상)
 3. 가격 $0.99, 국가 전체
