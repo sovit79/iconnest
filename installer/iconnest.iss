@@ -1,6 +1,6 @@
 ; IconNest per-user installer (no admin). Build: ISCC.exe installer\iconnest.iss
 #define MyAppName "IconNest"
-#define MyAppVersion "1.2.1"
+#define MyAppVersion "1.2.2"
 #define MyAppPublisher "sovit79"
 #define MyAppExeName "IconNest.exe"
 
