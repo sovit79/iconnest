@@ -55,11 +55,11 @@ Una sola dirección recibe SOL, USDC y USDT (red SPL). Enviar por **cualquier re
 
 <p align="center"><img src="shots/hero.png" alt="IconNest hero" width="900"/></p>
 
-| Escritorio clasificado (columnas juegos/programas/documentos) | Ventana principal (columna de evidencia + insignias ⌕web) |
+| Ventana principal (tabla de categorías + columna de evidencia) | Menú de categoría (reclasificar con clic derecho) |
 |---|---|
-| <img src="shots/store_01_desktop.png" alt="Escritorio ordenado" width="460"/> | <img src="shots/store_02_window.png" alt="Ventana principal" width="460"/> |
+| <img src="shots/store_en_01_window.png" alt="Ventana principal" width="460"/> | <img src="shots/store_en_02_menu.png" alt="Menú de categoría" width="460"/> |
 | **Diálogo de asignación por monitor** | **Cambio en vivo entre 33 idiomas** |
-| <img src="shots/store_03_assign.png" alt="Asignación de pantalla" width="460"/> | <img src="shots/store_04_language.png" alt="Selector de idioma" width="460"/> |
+| <img src="shots/store_en_03_assign.png" alt="Asignación de pantalla" width="460"/> | <img src="shots/store_en_04_language.png" alt="Selector de idioma" width="460"/> |
 
 | | Ordenadores comunes | IconNest |
 |---|---|---|

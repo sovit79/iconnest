@@ -32,14 +32,17 @@ KO: 바탕화면 아이콘을 스캔해 게임·앱·문서를 자동으로 가�
 ### 개인 정보
 어떤 데이터도 수집·전송하지 않는다. 웹검색 분류 기능은 사용자가 켤 때만 아이콘 이름을 DuckDuckGo에 질의한다. 파일은 읽기 전용, 이동은 아이콘 좌표만 변경한다.
 
-## 스크린샷 (이 폴더 목록 = 제출 순서)
+## 스크린샷 (EN/KO 각 4장 = 제출 순서)
+실제 앱 창(기본 860×580 비율 유지 ×1.6 = 1376×928 클라이언트, 타이틀바 포함 PNG 1394×975).
+`python scripts/capture_store_v2.py en` / `... ko` 로 재촬영한다(두 번째 인자 `b` 는 다이얼로그·드롭다운 장면만).
+
 | 파일 | 내용 | 규격 |
 |---|---|---|
-| shots/store_01_desktop.png | 정리된 바탕화면(같은 종류 인접) + 캡션 | 1920×1080 |
-| shots/store_02_window.png | 앱 창(분류표+웹 배지) + 캡션 | 1920×1080 |
-| shots/store_03_assign.png | 분류별 화면 배정 다이얼로그 | 1920×1080 |
-| shots/store_04_language.png | 영어 UI + 언어 전환 | 1920×1080 |
-| shots/store_05_languages.png | **33개 언어 드롭다운** (아랍/히브루/태/데바나가리 실글리프) | 1920×1080 |
+| shots/store_en_01_window.png | 메인 창 — 실제 스캔 결과 표 + 선택 행 | 1394×975 |
+| shots/store_en_02_menu.png | 행 우클릭 카테고리 메뉴(앱 실제 코드 경로) | 1394×975 |
+| shots/store_en_03_assign.png | 분류별 화면 배정 다이얼로그 | 1394×975 |
+| shots/store_en_04_language.png | 언어 드롭다운 열림 | 1394×975 |
+| shots/store_ko_01~04_*.png | 위 4화면 한국어 동일 세트 | 1394×975 |
 | shots/hero.png | AI 히어로 배너 + 타이틀 | 1920×1080 |
 
 ## 키워드
@@ -47,7 +50,7 @@ desktop organizer, icon tidy, icons, arrange, cluster, multimonitor, cleaner, �
 
 ## 제출 절차 (제출 완료 · 참고 기록)
 1. Partner Center → Products → Add product → Apps and games → 예약된 `IconNest.DesktopIconOrganizer` 연결
-2. 스토어용 메타데이터: 위 EN/KO 문구 붙넣기 + shots/ 업로드(1920×1080 이상)
+2. 스토어용 메타데이터: 위 EN/KO 문구 붙넣기 + shots/ 업로드(1366×768 이상 — 현 세트 1394×975)
 3. 가격 $0.99, 국가 전체
 4. 개인정보 정책: "수집 없음" 선언 (정책 URL 선택사항)
 5. 패키지: `build/IconNest_1.2.0_x64.msix` 업로드 (서명 불필요 — 스토어가 재서명)
@@ -58,8 +61,8 @@ desktop organizer, icon tidy, icons, arrange, cluster, multimonitor, cleaner, �
 | 주장 | 판정 기준 | 관찰 (2026-12-07) |
 |---|---|---|
 | 분류 정확성 | 스캔 표 육안 | 59개: 프로그램 38/게임 11, 오탐 0 발견 |
-| 웹 근거 표시 | `⌕웹` 배지+`웹:게임 12` | 스크린샷 02 확인 |
+| 웹 근거 표시 | `⌕웹` 배지+`웹:게임 12` | store_en_01_window 확인 |
 | 화면 배정 | 3중 모니터 강제 배치 | 단위 테스트 4종 통과 |
-| 같은 종류 인접 | reading-order 블록 | 스크린샷 01, 게임→앱→문서 연속 |
+| 같은 종류 인접 | reading-order 블록 | test_layout_modes_stay_within_work_area 통과 (스크린샷 01은 폐기) |
 | 되돌리기 | undo 사후 좌표 | 스냅샷 기반 동작 확인 |
-| i18n | 33개 언어 렌더 | ar/he/th/hi/zh 드롭다운 스톳 실물 토푸 0 (store_05) |
+| i18n | 33개 언어 렌더 | ar/he/th/hi/zh 드롭다운 스톳 실물 토푸 0 (store_en_04_language) |

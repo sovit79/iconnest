@@ -55,11 +55,11 @@ SOL·USDC·USDT 모두 이 주소 하나로 받는다 (SPL 네트워크). **SPL 
 
 <p align="center"><img src="shots/hero.png" alt="IconNest 히어로" width="900"/></p>
 
-| 분류된 바탕화면 (게임·프로그램·문서 컬럼) | 메인 창 (근거 컬럼 + ⌕웹 배지) |
+| 메인 창 (분류표 + 근거 컬럼) | 카테고리 메뉴 (우클릭 즉시 재분류) |
 |---|---|
-| <img src="shots/store_01_desktop.png" alt="정리된 바탕화면" width="460"/> | <img src="shots/store_02_window.png" alt="메인 창" width="460"/> |
+| <img src="shots/store_ko_01_window.png" alt="메인 창" width="460"/> | <img src="shots/store_ko_02_menu.png" alt="카테고리 메뉴" width="460"/> |
 | **화면 분할 배정 다이얼로그** | **33개 언어 실시간 전환** |
-| <img src="shots/store_03_assign.png" alt="화면 배정" width="460"/> | <img src="shots/store_04_language.png" alt="언어 선택" width="460"/> |
+| <img src="shots/store_ko_03_assign.png" alt="화면 배정" width="460"/> | <img src="shots/store_ko_04_language.png" alt="언어 선택" width="460"/> |
 
 ## 왜 기존 도구와 다른가
 
@@ -119,7 +119,7 @@ makeappx pack /d build\stage /p build\IconNest_1.2.0_x64.msix /o            # �
 | 화면 분할 | 3 모니터 강제/배정 시나리오 | 단위 테스트 4종 통과 |
 | 같은 종류 인접 | reading-order 연속 블록 | 1열=게임, 2열=게임→앱, 폴더/압축 후행 |
 | 정확 배치 | 기록 좌표 vs 라이브 좌표 | 56/56 드리프트 0 (노드 스냅 후) |
-| i18n | 33개 언어 드롭다운 렌더 | store_05 실물: ar/he/th/hi/zh 토푸 0 |
+| i18n | 33개 언어 드롭다운 렌더 | store_en_04_language 실물: ar/he/th/hi/zh 토푸 0 |
 | 설치 게이트 | `/VERYSILENT` → 실행 → 창 클래스 | Installed exe 실행 확인 |
 
 ## 스토어 & 라이선스

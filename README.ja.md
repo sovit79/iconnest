@@ -55,11 +55,11 @@ Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SH
 
 <p align="center"><img src="shots/hero.png" alt="IconNest ヒーロー" width="900"/></p>
 
-| 分類済みデスクトップ（ゲーム・アプリ・ドキュメント列） | メインウィンドウ（根拠列 + ⌕web バッジ） |
+| メインウィンドウ（分類表 + 根拠列） | カテゴリメニュー（右クリックで再分類） |
 |---|---|
-| <img src="shots/store_01_desktop.png" alt="整理されたデスクトップ" width="460"/> | <img src="shots/store_02_window.png" alt="メインウィンドウ" width="460"/> |
+| <img src="shots/store_en_01_window.png" alt="メインウィンドウ" width="460"/> | <img src="shots/store_en_02_menu.png" alt="カテゴリメニュー" width="460"/> |
 | **モニター割り当てダイアログ** | **33言語のライブ切替** |
-| <img src="shots/store_03_assign.png" alt="画面割り当て" width="460"/> | <img src="shots/store_04_language.png" alt="言語選択" width="460"/> |
+| <img src="shots/store_en_03_assign.png" alt="画面割り当て" width="460"/> | <img src="shots/store_en_04_language.png" alt="言語選択" width="460"/> |
 
 ## 普通の整頓ツールとの違い
 

@@ -55,11 +55,11 @@ One address receives SOL, USDC and USDT (SPL network). Sending on any **non-SPL 
 
 <p align="center"><img src="shots/hero.png" alt="IconNest hero" width="900"/></p>
 
-| Classified desktop (game / program / document columns) | Main window (evidence column + ⌕web badges) |
+| Main window (category table + evidence column) | Category menu (right-click re-classify) |
 |---|---|
-| <img src="shots/store_01_desktop.png" alt="Organized desktop" width="460"/> | <img src="shots/store_02_window.png" alt="Main window" width="460"/> |
+| <img src="shots/store_en_01_window.png" alt="Main window" width="460"/> | <img src="shots/store_en_02_menu.png" alt="Category menu" width="460"/> |
 | **Per-monitor assignment dialog** | **Live switching across 33 languages** |
-| <img src="shots/store_03_assign.png" alt="Screen assignment" width="460"/> | <img src="shots/store_04_language.png" alt="Language picker" width="460"/> |
+| <img src="shots/store_en_03_assign.png" alt="Screen assignment" width="460"/> | <img src="shots/store_en_04_language.png" alt="Language picker" width="460"/> |
 
 ## Why it beats plain sorters
 

@@ -25,6 +25,11 @@ CAT_COLOR = {
 }
 
 BG, FG, CARD, MUTED = "#14161b", "#e8eaef", "#1d212a", "#8a8f98"
+# Contrast-checked tokens (WCAG luminance ratios, see tests/test_contrast.py):
+# white on ACCENT_BG 5.17:1, white on ACCENT_HOVER 6.70:1;
+# every CAT_COLOR on SEL_BG >= 4.84:1 (system grey is the floor).
+ACCENT_BG, ACCENT_FG, ACCENT_HOVER = "#2563eb", "#ffffff", "#1d4ed8"
+SEL_BG = "#16233a"
 FONT = ("Segoe UI", 10)
 FONT_B = ("Segoe UI Semibold", 10)
 
@@ -246,18 +251,20 @@ class App:
                     foreground=FG, rowheight=26, borderwidth=0)
         s.configure("Treeview.Heading", background="#232936", foreground=FG,
                     borderwidth=0)
-        s.map("Treeview", background=[("selected", "#2f4a6e")])
+        s.map("Treeview", background=[("selected", SEL_BG)])
         s.configure("TCombobox", fieldbackground=CARD, background=CARD,
                     foreground=FG, arrowcolor=FG)
         self.root.option_add("*TCombobox*Listbox.background", CARD)
         self.root.option_add("*TCombobox*Listbox.foreground", FG)
-        self.root.option_add("*TCombobox*Listbox.selectBackground", "#2f4a6e")
+        self.root.option_add("*TCombobox*Listbox.selectBackground", SEL_BG)
 
     def _btn(self, parent, text, cmd, accent=False):
         return tk.Button(parent, text=text, command=cmd, relief="flat", bd=0,
-                         font=FONT_B, bg="#3f8cff" if accent else CARD, fg=FG,
-                         activebackground="#5a9dff" if accent else "#272d3a",
-                         activeforeground=FG, padx=14, pady=7, cursor="hand2")
+                         font=FONT_B, bg=ACCENT_BG if accent else CARD,
+                         fg=ACCENT_FG if accent else FG,
+                         activebackground=ACCENT_HOVER if accent else "#272d3a",
+                         activeforeground=ACCENT_FG if accent else FG,
+                         padx=14, pady=7, cursor="hand2")
 
     def _lbl(self, parent, text):
         return tk.Label(parent, text=text, bg=BG, fg=MUTED, font=FONT)
@@ -437,7 +444,7 @@ class App:
         if item.get("cat") == "system":
             return
         menu = tk.Menu(self.root, tearoff=0, bg=CARD, fg=FG,
-                       activebackground="#2f4a6e", activeforeground=FG)
+                       activebackground=SEL_BG, activeforeground=FG)
         for cat in layout.ORDER:
             label = cat_label(cat)
             if cat == item.get("cat"):

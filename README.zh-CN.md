@@ -55,11 +55,11 @@ Get-FileHash "$env:USERPROFILE\Downloads\IconNest-Setup-1.2.1.exe" -Algorithm SH
 
 <p align="center"><img src="shots/hero.png" alt="IconNest 主视觉" width="900"/></p>
 
-| 分类后的桌面（游戏·程序·文档分列） | 主窗口（依据列 + ⌕web 徽标） |
+| 主窗口（分类表 + 依据列） | 分类菜单（右键重新分类） |
 |---|---|
-| <img src="shots/store_01_desktop.png" alt="整理后的桌面" width="460"/> | <img src="shots/store_02_window.png" alt="主窗口" width="460"/> |
+| <img src="shots/store_en_01_window.png" alt="主窗口" width="460"/> | <img src="shots/store_en_02_menu.png" alt="分类菜单" width="460"/> |
 | **分屏分配对话框** | **33 种语言实时切换** |
-| <img src="shots/store_03_assign.png" alt="屏幕分配" width="460"/> | <img src="shots/store_04_language.png" alt="语言选择" width="460"/> |
+| <img src="shots/store_en_03_assign.png" alt="屏幕分配" width="460"/> | <img src="shots/store_en_04_language.png" alt="语言选择" width="460"/> |
 
 | | 普通整理工具 | IconNest |
 |---|---|---|
